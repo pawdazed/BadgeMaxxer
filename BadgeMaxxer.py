@@ -2178,6 +2178,7 @@ def discord_login(email: str, password: str, props_b64: str, cookie: str, termin
     return val
 
 
+@dataclass(frozen=True)
 class RuntimeClientContext:
     heartbeat_session_id: str
     launch_signature_id: str
