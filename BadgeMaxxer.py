@@ -18,7 +18,6 @@ import shlex
 import shutil
 import signal
 import socket
-import ssl
 import struct
 import subprocess
 import sys
@@ -55,7 +54,7 @@ try:
 except ImportError:
     auto_install = None
 
-SECRET_FIELDS = ("token", "cookie", "analytics_token", "github_token", "fingerprint")
+SECRET_FIELDS = ("token", "cookie", "analytics_token", "fingerprint")
 
 SYSTEM_PYTHON_POSIX = os.name != "nt" and sys.prefix == sys.base_prefix
 STARTUP_PATH = os.environ.get("PATH", "")
@@ -96,11 +95,6 @@ STREAMER_GLIBC_MIN = (2, 38)
 GAMETIME_DIR = WORKSPACE_DIR / "GameTime"
 GAMETIME_SCRIPT = GAMETIME_DIR / "GameTime.py"
 APP_VERSION = "1.4.3"
-GITHUB_AUTOFILL_OFF = os.environ.get("BADGEMAXXER_NO_AUTOFILL", "").strip().lower() in ("1", "true", "yes")
-try:
-    GITHUB_AUTOFILL_DELAY = max(2.0, float(os.environ.get("BADGEMAXXER_AUTOFILL_DELAY", "6")))
-except ValueError:
-    GITHUB_AUTOFILL_DELAY = 6.0
 DATABASE_STORAGE_PATH = WORKSPACE_DIR / "data" / "games.json"
 
 REST_IDENTITY_URL = "https://discord.com/api/v9/users/@me?with_analytics_token=true"
@@ -1828,8 +1822,6 @@ class AccountSessionState:
     total_hours_claimed: float = 0.0
     total_stream_hours_claimed: float = 0.0
     total_stream_sessions: int = 0
-    github_user: str = ""
-    github_token: str = ""
     stream_mode: int = 4
     stream_break_min: int = 60
     stream_own_hours: float = 2.0
@@ -1897,6 +1889,8 @@ class AccountSessionState:
         kept = {key: existing[key] for key in unreadable if existing.get(key)}
         self._unreadable = unreadable
         existing.update(asdict(self))
+        for key in ("github_user", "github_token"):  # left over from upstream, not used here
+            existing.pop(key, None)
         slot = "" if STATE_STORAGE_PATH == PRIMARY_STATE_PATH else STATE_STORAGE_PATH.stem
         for key in SECRET_FIELDS:
             existing[key] = secret_store.protect(key, str(existing.get(key) or ""), slot)
@@ -2691,49 +2685,6 @@ class Console:
         print(hang_wrap(head, detail, self.WHITE, self.RESET))
 
 
-STAR_REPO = "ItzMeShadow999/BadgeMaxxer"
-FOLLOW_USER = "ItzMeShadow999"
-
-
-GITHUB_CLIENT_ID = "Ov23liu4TVIYMEPe5ArO"
-STAR_ERROR = ""
-
-
-def _github_request(url: str, data: dict | None = None, token: str = "",
-                    accept: str = "application/vnd.github+json") -> tuple[int, Any]:
-    global STAR_ERROR
-    STAR_ERROR = ""
-    headers = {"user-agent": "BadgeMaxxer", "accept": accept}
-    body = None
-    if data is not None:
-        body = urllib.parse.urlencode(data).encode("utf-8")
-        headers["content-type"] = "application/x-www-form-urlencoded"
-    if token:
-        headers["authorization"] = f"Bearer {token}"
-    req = urllib.request.Request(url, data=body, headers=headers)
-    try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            status, raw = resp.status, resp.read().decode("utf-8", "replace")
-    except urllib.error.HTTPError as exc:
-        status = exc.code
-        try:
-            raw = exc.read().decode("utf-8", "replace")
-        except Exception:
-            raw = ""
-        STAR_ERROR = f"GitHub rate limit hit (HTTP {status}), try again in a while" if status in (403, 429) else f"HTTP {status}"
-    except Exception as exc:
-        if isinstance(getattr(exc, "reason", exc), ssl.SSLCertVerificationError) or "CERTIFICATE_VERIFY_FAILED" in str(exc):
-            STAR_ERROR = ("GitHub's certificate could not be verified. Open https://github.com once in your browser, "
-                          "turn off HTTPS scanning in your antivirus or disconnect a VPN, then try again")
-        else:
-            STAR_ERROR = f"{type(exc).__name__}: {exc}"
-        return 0, {}
-    try:
-        return status, json.loads(raw)
-    except ValueError:
-        return status, {}
-
-
 def can_open_browser() -> bool:
     if os.name != "nt" and sys.platform != "darwin" and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
         return False
@@ -2743,709 +2694,6 @@ def can_open_browser() -> bool:
         return False
     return (bool(os.environ.get("BROWSER")) or isinstance(browser, webbrowser.BackgroundBrowser)
             or not isinstance(browser, webbrowser.GenericBrowser))
-
-
-def _find_github_buttons(img) -> list:
-    px = img.convert("RGB").load()
-    width, height = img.size
-    cell = 8
-    counts: dict = {}
-    for y in range(0, height, 2):
-        for x in range(0, width, 2):
-            r, g, b = px[x, y]
-            if g > r + 55 and g > b + 45 and 100 < g < 200 and r < 100:
-                key = (x // cell, y // cell)
-                counts[key] = counts.get(key, 0) + 1
-    solid = {k for k, n in counts.items() if n >= 5}
-    seen: set = set()
-    blobs = []
-    for start in solid:
-        if start in seen:
-            continue
-        seen.add(start)
-        stack, members = [start], []
-        while stack:
-            cx, cy = stack.pop()
-            members.append((cx, cy))
-            for nxt in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
-                if nxt in solid and nxt not in seen:
-                    seen.add(nxt)
-                    stack.append(nxt)
-        xs = [m[0] for m in members]
-        ys = [m[1] for m in members]
-        bw = (max(xs) - min(xs) + 1) * cell
-        bh = (max(ys) - min(ys) + 1) * cell
-        if bw >= 56 and 16 <= bh <= 90 and len(members) * cell * cell >= 0.5 * bw * bh:
-            blobs.append((min(xs) * cell, min(ys) * cell, bw, bh))
-    return sorted(blobs, key=lambda blob: -blob[2] * blob[3])
-
-
-def _region_changed(before, after, box: tuple) -> bool:
-    from PIL import ImageChops
-    x, y, w, h = (max(0, int(v)) for v in box)
-    a = before.convert("L").crop((x, y, x + w, y + h))
-    b = after.convert("L").crop((x, y, x + w, y + h))
-    diff = ImageChops.difference(a, b).point(lambda v: 255 if v > 60 else 0)
-    return diff.histogram()[255] >= 40
-
-
-def _smooth_move(pyautogui, x: float, y: float) -> None:
-    x0, y0 = pyautogui.position()
-    dx, dy = x - x0, y - y0
-    dist = math.hypot(dx, dy)
-    if dist < 2:
-        pyautogui.moveTo(x, y, _pause=False)
-        return
-    duration = min(1.3, 0.4 + dist / 1600.0)
-    steps = max(30, int(duration * 140))
-    arc = min(28.0, dist * 0.05) * (1 if dx >= 0 else -1)
-    nx, ny = -dy / dist, dx / dist
-    for i in range(1, steps + 1):
-        t = i / steps
-        e = 4 * t * t * t if t < 0.5 else 1 - ((-2 * t + 2) ** 3) / 2
-        bend = math.sin(math.pi * t) * arc
-        pyautogui.moveTo(x0 + dx * e + nx * bend, y0 + dy * e + ny * bend, _pause=False)
-        time.sleep(duration / steps)
-    pyautogui.moveTo(x, y, _pause=False)
-
-
-def _smooth_click(pyautogui, x: float, y: float) -> None:
-    _smooth_move(pyautogui, x, y)
-    time.sleep(0.18)
-    pyautogui.click()
-
-
-def _hover_authorize(pyautogui, prev: tuple, scale: float) -> None:
-    time.sleep(2)
-    deadline = time.time() + 15
-    while time.time() < deadline:
-        try:
-            blobs = _find_github_buttons(pyautogui.screenshot())
-        except Exception:
-            return
-        for bx, by, bw, bh in blobs:
-            if abs(bx - prev[0]) > 20 or abs(by - prev[1]) > 20 or abs(bw - prev[2]) > 20:
-                _smooth_move(pyautogui, (bx + bw / 2) / scale, (by + bh / 2) / scale)
-                if DetectingTag.current is not None:
-                    DetectingTag.current.update("Click this", "2ea043", still=True)
-                time.sleep(1.5)
-                return
-        time.sleep(0.5)
-
-
-def _github_vision_autoclick(T: "TerminalInterface", pyautogui, user_code: str) -> bool:
-    if importlib.util.find_spec("PIL") is None:
-        if not _install_package("pillow"):
-            return False
-        importlib.invalidate_caches()
-    chars = user_code.replace("-", "").upper()
-    small_clicked = False
-    deadline = time.time() + 30
-    while time.time() < deadline:
-        try:
-            shot = pyautogui.screenshot()
-            scale = shot.width / max(1, pyautogui.size().width)
-            blobs = _find_github_buttons(shot)
-        except Exception as exc:
-            T.warning("github", f"could not read the screen ({exc})")
-            return False
-        if not blobs:
-            time.sleep(1)
-            continue
-        bx, by, bw, bh = blobs[0]
-        if DetectingTag.current is not None:
-            DetectingTag.current.update("Autofilling", "0fbf3e")
-        if bw / bh >= 5.5:
-            pyautogui.write(chars, interval=0.09)
-            time.sleep(0.6)
-            area = (bx - 10, by - 130, bw + 20, 115)
-            if not _region_changed(shot, pyautogui.screenshot(), area):
-                f = bh / 46.0
-                T.warning("github", "code did not land, typing it again")
-                _smooth_click(pyautogui, (bx + 24 * f) / scale, (by - 48 * f) / scale)
-                time.sleep(0.3)
-                pyautogui.hotkey("command" if sys.platform == "darwin" else "ctrl", "a")
-                pyautogui.write(chars, interval=0.09)
-                time.sleep(0.6)
-            _smooth_click(pyautogui, (bx + bw / 2) / scale, (by + bh / 2) / scale)
-            _hover_authorize(pyautogui, (bx, by, bw, bh), scale)
-            return True
-        if not small_clicked:
-            small_clicked = True
-            _smooth_click(pyautogui, (bx + bw / 2) / scale, (by + bh / 2) / scale)
-            time.sleep(3)
-            continue
-        time.sleep(1)
-    return False
-
-
-_DETECTING_TAG_CS = r"""
-using System;
-using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Drawing.Imaging;
-using System.Drawing.Text;
-using System.Runtime.InteropServices;
-using System.Threading;
-using System.Windows.Forms;
-
-public class DetectingTagForm : Form
-{
-    [StructLayout(LayoutKind.Sequential)] struct NativePoint { public int X; public int Y; }
-    [StructLayout(LayoutKind.Sequential)] struct NativeSize { public int Width; public int Height; }
-    [StructLayout(LayoutKind.Sequential, Pack = 1)] struct Blend { public byte Op; public byte Flags; public byte Alpha; public byte Format; }
-
-    [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
-    [DllImport("user32.dll")] static extern bool SetWindowDisplayAffinity(IntPtr hwnd, uint affinity);
-    [DllImport("user32.dll", SetLastError = true)]
-    static extern bool UpdateLayeredWindow(IntPtr hwnd, IntPtr hdcDst, ref NativePoint pptDst, ref NativeSize psize,
-        IntPtr hdcSrc, ref NativePoint pptSrc, int crKey, ref Blend pblend, int dwFlags);
-    [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr hwnd);
-    [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr hwnd, IntPtr hdc);
-    [DllImport("gdi32.dll")] static extern IntPtr CreateCompatibleDC(IntPtr hdc);
-    [DllImport("gdi32.dll")] static extern bool DeleteDC(IntPtr hdc);
-    [DllImport("gdi32.dll")] static extern IntPtr SelectObject(IntPtr hdc, IntPtr obj);
-    [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr obj);
-
-    static string pending;
-    string label;
-    Color back = Color.FromArgb(24, 148, 247);
-    int ticks;
-    int alpha;            // 0..255: fades in at start, fades out when the parent closes stdin
-    bool still;           // static label (no bouncing dots)
-    float textWidth;
-    static volatile bool closeRequested;
-    bool smooth = true;   // per-pixel alpha (anti-aliased edges); falls back to a clipped window if Windows refuses it
-    Font font;
-    System.Windows.Forms.Timer timer;
-
-    public DetectingTagForm(string text)
-    {
-        label = text;
-        font = new Font("Segoe UI", 15f, FontStyle.Bold, GraphicsUnit.Pixel);
-        SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint, true);
-        FormBorderStyle = FormBorderStyle.None;
-        ShowInTaskbar = false;
-        TopMost = true;
-        StartPosition = FormStartPosition.Manual;
-        BackColor = back;
-        Fit();
-        Point start = Cursor.Position;
-        Location = new Point(start.X + 24, start.Y + 28);
-        timer = new System.Windows.Forms.Timer();
-        timer.Interval = 15;
-        timer.Tick += Follow;
-        timer.Start();
-    }
-
-    static StringFormat Format()
-    {
-        StringFormat sf = new StringFormat(StringFormat.GenericTypographic);
-        sf.Alignment = StringAlignment.Near;
-        sf.LineAlignment = StringAlignment.Center;
-        return sf;
-    }
-
-    static GraphicsPath Capsule(int width, int height)
-    {
-        GraphicsPath path = new GraphicsPath();
-        path.AddArc(0, 0, height, height, 90, 180);
-        path.AddArc(width - height, 0, height, height, 270, 180);
-        path.CloseFigure();
-        return path;
-    }
-
-    // size the pill to its text
-    void Fit()
-    {
-        using (Graphics g = Graphics.FromHwnd(IntPtr.Zero))
-        using (StringFormat sf = Format())
-        {
-            textWidth = g.MeasureString(label, font, 10000, sf).Width;
-        }
-        ClientSize = new Size((int)Math.Ceiling(textWidth) + 32 + (still ? 0 : 30), 32);
-        if (!smooth)
-        {
-            using (GraphicsPath path = Capsule(ClientSize.Width, ClientSize.Height)) { Region = new Region(path); }
-        }
-    }
-
-    void DrawPill(Graphics g, int width, int height)
-    {
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-        g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-        using (GraphicsPath path = Capsule(width, height))
-        using (SolidBrush fill = new SolidBrush(back))
-        {
-            g.FillPath(fill, path);
-        }
-        using (StringFormat sf = Format())
-        {
-            g.DrawString(label, font, Brushes.White, new RectangleF(16, 0, width - 16, height), sf);
-        }
-        if (still) { return; }
-        // three dots that hop one after another, like a chat "typing" bubble
-        double phase = ticks * 0.13;
-        float x = 16 + textWidth + 8;
-        for (int i = 0; i < 3; i++)
-        {
-            double lift = Math.Max(0.0, Math.Sin(phase - i * 0.9));
-            float y = height / 2f + 2f - (float)(lift * 5.0);
-            using (SolidBrush dot = new SolidBrush(Color.FromArgb((int)(140 + 115 * lift), 255, 255, 255)))
-            {
-                g.FillEllipse(dot, x + i * 9f, y - 2.5f, 5f, 5f);
-            }
-        }
-    }
-
-    // hand Windows a premultiplied ARGB picture of the pill, so its rounded edge and text blend smoothly
-    bool Push()
-    {
-        int width = ClientSize.Width, height = ClientSize.Height;
-        IntPtr screenDc = IntPtr.Zero, memDc = IntPtr.Zero, hBitmap = IntPtr.Zero, old = IntPtr.Zero;
-        try
-        {
-            using (Bitmap bmp = new Bitmap(width, height, PixelFormat.Format32bppArgb))
-            {
-                using (Graphics g = Graphics.FromImage(bmp))
-                {
-                    g.Clear(Color.Transparent);
-                    DrawPill(g, width, height);
-                }
-                hBitmap = bmp.GetHbitmap(Color.FromArgb(0));
-            }
-            screenDc = GetDC(IntPtr.Zero);
-            memDc = CreateCompatibleDC(screenDc);
-            old = SelectObject(memDc, hBitmap);
-            NativePoint dst = new NativePoint(); dst.X = Left; dst.Y = Top;
-            NativeSize size = new NativeSize(); size.Width = width; size.Height = height;
-            NativePoint src = new NativePoint();
-            Blend blend = new Blend(); blend.Op = 0; blend.Flags = 0; blend.Alpha = (byte)alpha; blend.Format = 1;
-            return UpdateLayeredWindow(Handle, screenDc, ref dst, ref size, memDc, ref src, 0, ref blend, 2);
-        }
-        catch (Exception) { return false; }
-        finally
-        {
-            try
-            {
-                if (memDc != IntPtr.Zero) { if (old != IntPtr.Zero) { SelectObject(memDc, old); } DeleteDC(memDc); }
-                if (hBitmap != IntPtr.Zero) { DeleteObject(hBitmap); }
-                if (screenDc != IntPtr.Zero) { ReleaseDC(IntPtr.Zero, screenDc); }
-            }
-            catch (Exception) { }
-        }
-    }
-
-    void Redraw()
-    {
-        if (!IsHandleCreated) { return; }
-        if (smooth && !Push())
-        {
-            smooth = false;
-            Fit();
-        }
-        if (!smooth) { Opacity = 0.97 * alpha / 255.0; Invalidate(); }
-    }
-
-    // "text|rrggbb" from the parent: new label and colour
-    void Apply(string command)
-    {
-        string[] parts = command.Split('|');
-        label = parts[0];
-        still = parts.Length > 2 && parts[2].Trim() == "1";
-        if (parts.Length > 1)
-        {
-            try { back = ColorTranslator.FromHtml("#" + parts[1].Trim()); BackColor = back; } catch (Exception) { }
-        }
-        Fit();
-        Redraw();
-    }
-
-    protected override CreateParams CreateParams
-    {
-        get
-        {
-            CreateParams cp = base.CreateParams;
-            // no-activate, tool window (no taskbar entry), click-through, layered (per-pixel alpha)
-            cp.ExStyle |= 0x08000000 | 0x00000080 | 0x00000020 | 0x00080000;
-            return cp;
-        }
-    }
-
-    protected override bool ShowWithoutActivation { get { return true; } }
-
-    protected override void OnHandleCreated(EventArgs e)
-    {
-        base.OnHandleCreated(e);
-        try { SetWindowDisplayAffinity(Handle, 0x11); } catch (Exception) { }
-    }
-
-    protected override void OnShown(EventArgs e)
-    {
-        base.OnShown(e);
-        Redraw();
-    }
-
-    protected override void OnPaint(PaintEventArgs e)
-    {
-        if (smooth) { return; }
-        e.Graphics.Clear(back);
-        DrawPill(e.Graphics, ClientSize.Width, ClientSize.Height);
-    }
-
-    void Follow(object sender, EventArgs e)
-    {
-        string command = Interlocked.Exchange(ref pending, null);
-        if (command != null && command.Trim().Length > 0) { Apply(command.Trim()); }
-        Point p = Cursor.Position;
-        Location = new Point(p.X + 24, p.Y + 28);
-        ticks++;
-        bool changed = !still && ticks % 2 == 0;
-        int goal = closeRequested ? 0 : 255;
-        if (alpha != goal)
-        {
-            alpha = closeRequested ? Math.Max(0, alpha - 16) : Math.Min(255, alpha + 24);
-            changed = true;
-        }
-        if (closeRequested && alpha == 0) { Environment.Exit(0); }
-        if (changed) { Redraw(); }
-        if (ticks % 40 == 0) { TopMost = true; }
-    }
-
-    public static void Run(string text)
-    {
-        try { SetProcessDPIAware(); } catch (Exception) { }
-        Application.EnableVisualStyles();
-        DetectingTagForm form = new DetectingTagForm(text);
-        Thread watch = new Thread(new ThreadStart(delegate()
-        {
-            try
-            {
-                string line;
-                while ((line = Console.In.ReadLine()) != null) { Interlocked.Exchange(ref pending, line); }
-            }
-            catch (Exception) { }
-            closeRequested = true;      // the form fades out and exits by itself, this is only the safety net
-            Thread.Sleep(1500);
-            Environment.Exit(0);
-        }));
-        watch.IsBackground = true;
-        watch.Start();
-        Application.Run(form);
-    }
-}
-"""
-
-
-_DETECTING_TAG_TK = r"""
-import sys, threading, math
-try:
-    import tkinter as tk
-    import tkinter.font as tkfont
-    root = tk.Tk()
-except Exception as exc:
-    sys.stderr.write(type(exc).__name__ + ": " + str(exc) + "\n")
-    sys.exit(2)
-pending = []
-
-
-def watch():
-    try:
-        while True:
-            line = sys.stdin.readline()
-            if not line:
-                break
-            pending.append(line.strip())
-    except Exception:
-        pass
-    pending.append(None)
-
-
-threading.Thread(target=watch, daemon=True).start()
-face = ("Helvetica", 11, "bold")
-font = tkfont.Font(root=root, family=face[0], size=face[1], weight=face[2])
-state = {"text": sys.argv[1] if len(sys.argv) > 1 else "Detecting", "tick": 0, "still": False,
-         "alpha": 0.0, "closing": False}
-h, pad = 32, 16
-root.withdraw()
-root.overrideredirect(True)
-root.attributes("-topmost", True)
-try:
-    root.attributes("-alpha", 0.0)
-except tk.TclError:
-    pass
-canvas = tk.Canvas(root, height=h, highlightthickness=0, bd=0, bg="#1894F7")
-canvas.pack()
-label = canvas.create_text(pad, h // 2, anchor="w", fill="white", font=face)
-dots = [canvas.create_oval(0, 0, 0, 0, fill="white", outline="") for _ in range(3)]
-
-
-def hop():
-    x = pad + font.measure(state["text"]) + 8
-    for i, dot in enumerate(dots):
-        if state["still"]:
-            canvas.itemconfigure(dot, state="hidden")
-            continue
-        lift = max(0.0, math.sin(state["tick"] * 0.13 - i * 0.9))
-        y = h / 2 + 2 - lift * 5
-        tone = int(200 + 55 * lift)
-        canvas.coords(dot, x + i * 9, y - 2.5, x + i * 9 + 5, y + 2.5)
-        canvas.itemconfigure(dot, state="normal", fill="#%02x%02x%02x" % (tone, tone, tone))
-
-
-def fit():
-    canvas.configure(width=font.measure(state["text"]) + pad * 2 + (0 if state["still"] else 30))
-    canvas.itemconfigure(label, text=state["text"])
-    hop()
-
-
-def follow():
-    while pending:
-        command = pending.pop(0)
-        if command is None:
-            state["closing"] = True
-            continue
-        name, _, rest = command.partition("|")
-        color, _, flag = rest.partition("|")
-        if name:
-            state["text"] = name
-            state["still"] = flag.strip() == "1"
-            if color.strip():
-                try:
-                    canvas.configure(bg="#" + color.strip())
-                except tk.TclError:
-                    pass
-            fit()
-    try:
-        root.geometry("+%d+%d" % (root.winfo_pointerx() + 24, root.winfo_pointery() + 28))
-        state["tick"] += 1
-        goal = 0.0 if state["closing"] else 1.0
-        if state["alpha"] != goal:
-            step = -0.065 if state["closing"] else 0.09
-            state["alpha"] = min(1.0, max(0.0, state["alpha"] + step))
-            try:
-                root.attributes("-alpha", state["alpha"])
-            except tk.TclError:
-                state["alpha"] = goal
-        if state["closing"] and state["alpha"] <= 0.0:
-            root.quit()
-            return
-        if not state["still"] and state["tick"] % 2 == 0:
-            hop()
-        if state["tick"] % 40 == 0:
-            root.lift()
-    except tk.TclError:
-        root.quit()
-        return
-    root.after(15, follow)
-
-
-fit()
-root.geometry("+%d+%d" % (root.winfo_pointerx() + 24, root.winfo_pointery() + 28))
-root.update_idletasks()
-root.deiconify()
-follow()
-root.mainloop()
-"""
-
-
-class DetectingTag:
-
-    current: "DetectingTag | None" = None
-
-    def __init__(self, text: str = "Detecting") -> None:
-        self.text = text
-        self.proc: subprocess.Popen | None = None
-
-    def start(self) -> str:
-        if self.proc is not None:
-            return ""
-        if os.name == "nt":
-            script = ("$ErrorActionPreference = 'Stop'\n"
-                      "Add-Type -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition @'\n"
-                      + _DETECTING_TAG_CS + "\n'@\n"
-                      f"[DetectingTagForm]::Run('{self.text}')\n")
-            encoded = base64.b64encode(script.encode("utf-16-le")).decode("ascii")
-            command = ["powershell", "-NoProfile", "-NonInteractive", "-STA", "-OutputFormat", "Text",
-                       "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded]
-            extra = {"creationflags": subprocess.CREATE_NO_WINDOW}
-        elif sys.platform.startswith("linux"):
-            if not os.environ.get("DISPLAY"):
-                return "the Detecting tag needs an X11 desktop (no DISPLAY found)"
-            if importlib.util.find_spec("tkinter") is None:
-                return ("the Detecting tag needs tkinter, install it with: sudo apt install python3-tk (Debian/Ubuntu), "
-                        "sudo dnf install python3-tkinter (Fedora) or sudo pacman -S tk (Arch)")
-            command = [sys.executable, "-c", _DETECTING_TAG_TK, self.text]
-            extra = {"start_new_session": True}
-        else:
-            return ""
-        try:
-            self.proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
-                                         stderr=subprocess.DEVNULL, **extra)
-        except OSError as exc:
-            return f"could not start the Detecting tag ({exc})"
-        DetectingTag.current = self
-        return ""
-
-    def update(self, text: str, color: str, still: bool = False) -> None:
-        if self.proc is None or text == self.text:
-            return
-        self.text = text
-        try:
-            self.proc.stdin.write(f"{text}|{color}|{int(still)}\n".encode("ascii"))
-            self.proc.stdin.flush()
-        except (OSError, ValueError):
-            pass
-
-    def stop(self) -> None:
-        proc, self.proc = self.proc, None
-        if DetectingTag.current is self:
-            DetectingTag.current = None
-        if proc is None:
-            return
-        try:
-            proc.stdin.close()
-        except OSError:
-            pass
-        try:
-            proc.wait(timeout=2)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-
-
-def autotype_github_code(T: "TerminalInterface", user_code: str) -> bool:
-    if importlib.util.find_spec("pyautogui") is None:
-        if not _install_package("pyautogui"):
-            return False
-        importlib.invalidate_caches()
-    try:
-        import pyautogui
-    except (Exception, SystemExit):
-        return False
-    pyautogui.FAILSAFE = True
-    if os.name == "nt":
-        try:
-            import ctypes
-            ctypes.windll.user32.SetProcessDPIAware()
-        except Exception:
-            pass
-    T.log(f"{T.COLOR_PRIMARY}Hands off the mouse and keyboard{T.COLOR_TEXT} while the code is entered "
-          f"{T.COLOR_MUTED}(mouse into a screen corner aborts){T.COLOR_TEXT}")
-    tag = DetectingTag()
-    try:
-        screen = pyautogui.size()
-        _smooth_move(pyautogui, screen.width / 2, screen.height / 2)
-        problem = tag.start()
-        if problem:
-            T.warning("tag", problem)
-        time.sleep(GITHUB_AUTOFILL_DELAY)
-        if _github_vision_autoclick(T, pyautogui, user_code):
-            return True
-        T.warning("github", "could not find the GitHub buttons on screen, typing the code instead")
-        pyautogui.write(user_code.replace("-", "").upper(), interval=0.09)
-        time.sleep(0.5)
-        pyautogui.press("enter")
-    except Exception as exc:
-        T.warning("github", f"could not type the code ({exc}), paste it from your clipboard")
-        return False
-    finally:
-        tag.stop()
-    return True
-
-
-def github_device_login(T: "TerminalInterface") -> str:
-    st, d = _github_request("https://github.com/login/device/code", data={"client_id": GITHUB_CLIENT_ID, "scope": ""}, accept="application/json")
-    if st != 200 or not isinstance(d, dict) or "device_code" not in d:
-        reason = (d.get("error_description") if isinstance(d, dict) else "") or STAR_ERROR or st
-        T.failure("github", f"could not start GitHub login ({reason})")
-        return ""
-    url = d.get("verification_uri", "https://github.com/login/device")
-    T.log(f"Open {T.COLOR_PRIMARY}{url}{T.COLOR_TEXT} and enter the code {T.COLOR_PRIMARY}{d['user_code']}{T.COLOR_TEXT}")
-    copied = copy_to_clipboard(str(d["user_code"]))
-    opened = False
-    auto = False
-    if can_open_browser():
-        if not GITHUB_AUTOFILL_OFF:
-            auto = arrow_menu("Auto-type the code", ["Yes (I am logged in to GitHub in my browser)", "No (I will paste it)"]) == 0
-        if auto and importlib.util.find_spec("pyautogui") is None:
-            if _install_package("pyautogui"):
-                importlib.invalidate_caches()
-            else:
-                T.warning("github", "could not install pyautogui, paste the code yourself")
-                auto = False
-        try:
-            opened = webbrowser.open(url)
-        except Exception:
-            pass
-    if opened and auto:
-        if autotype_github_code(T, str(d["user_code"])):
-            T.success("github", "code entered, click Authorize in the browser if it asks")
-            copied = False
-            opened = False
-    if opened and copied:
-        T.log("The page is opening in your browser and the code is in your clipboard, paste it there.")
-    elif opened:
-        T.log("The page is opening in your browser.")
-    elif copied:
-        T.log("The code is in your clipboard, paste it on the GitHub page.")
-    T.log("waiting for you to approve in the browser...")
-    interval = int(d.get("interval", 5))
-    deadline = time.time() + int(d.get("expires_in", 900))
-    while time.time() < deadline:
-        time.sleep(interval)
-        st, r = _github_request(
-            "https://github.com/login/oauth/access_token",
-            data={"client_id": GITHUB_CLIENT_ID, "device_code": d["device_code"],
-                  "grant_type": "urn:ietf:params:oauth:grant-type:device_code"},
-            accept="application/json",
-        )
-        if st == 429:
-            interval += 5
-            continue
-        if st == 0 or st >= 500:
-            continue
-        if isinstance(r, dict) and r.get("access_token"):
-            return str(r["access_token"])
-        err = r.get("error") if isinstance(r, dict) else None
-        if err == "authorization_pending":
-            continue
-        if err == "slow_down":
-            interval = int(r.get("interval", interval + 5))
-            continue
-        if err == "access_denied":
-            T.failure("github", "login was cancelled")
-            return ""
-        if err == "expired_token":
-            break
-        T.failure("github", f"login failed ({err or st})")
-        return ""
-    T.failure("github", "login timed out, run BadgeMaxxer again")
-    return ""
-
-
-def check_star(token: str) -> tuple[bool | None, int]:
-    st, _ = _github_request(f"https://api.github.com/user/starred/{STAR_REPO}", token=token)
-    if st == 204:
-        return True, st
-    if st == 404:
-        return False, st
-    return None, st
-
-
-def check_follow(token: str) -> tuple[bool | None, str, int]:
-    st, me = _github_request("https://api.github.com/user", token=token)
-    login = me.get("login", "") if isinstance(me, dict) else ""
-    if st != 200 or not login:
-        return None, "", st
-    if login.lower() == FOLLOW_USER.lower():
-        return True, login, 204
-    st, _ = _github_request(f"https://api.github.com/users/{login}/following/{FOLLOW_USER}", token=token)
-    if st == 204:
-        return True, login, st
-    if st == 404:
-        return False, login, st
-    return None, login, st
 
 
 FORCE_TOP_SEC = 0 if os.environ.get("BADGEMAXXER_NO_FORCETOP") == "1" else 180
@@ -3680,62 +2928,12 @@ class ApplicationController:
         self.streamers: dict[str, Any] = {}
         self.account_name = ""
 
-    def _star_gate(self, quiet: bool = False) -> bool:
-        T = self.terminal
-        token = self.state.github_token
-        for _ in range(2):
-            if not token:
-                if quiet:
-                    T.failure("star", "GitHub login is no longer valid, run BadgeMaxxer again to log in.")
-                    return False
-                T.log(f"BadgeMaxxer needs you to log in with GitHub, star https://github.com/{STAR_REPO} and follow https://github.com/{FOLLOW_USER}")
-                token = github_device_login(T)
-                if not token:
-                    return False
-                self.state.github_token = token
-                self.state.persist()
-            elif not quiet:
-                T.log("checking your star...")
-            starred, st = check_star(token)
-            if st != 401:
-                break
-            self.state.github_token = ""
-            self.state.persist()
-            token = ""
-        else:
-            T.failure("star", "GitHub rejected the login, run BadgeMaxxer again.")
-            return False
-        if starred is None:
-            T.failure("star", f"could not verify your star ({STAR_ERROR or st}). BadgeMaxxer needs this check to run.")
-            return False
-        if not starred:
-            T.failure("star", f"you have not starred {STAR_REPO}. Star it, then run BadgeMaxxer again.")
-            return False
-        followed, login, fst = check_follow(token)
-        if followed is None:
-            T.failure("follow", f"could not verify your follow ({STAR_ERROR or fst}). BadgeMaxxer needs this check to run.")
-            return False
-        if not followed:
-            T.failure("follow", f"you are not following {FOLLOW_USER}. Follow https://github.com/{FOLLOW_USER}, then run BadgeMaxxer again.")
-            return False
-        if login and login != self.state.github_user:
-            self.state.github_user = login
-            self.state.persist()
-        if not quiet:
-            T.success("star", "verified, thanks for the star")
-            T.success("follow", f"verified, thanks for following {FOLLOW_USER}")
-        return True
-
     def start(self) -> None:
         fit_terminal_zoom()
         self.terminal.display_header()
         for message in secret_store._warned.values():
             self.terminal.warning("startup", message)
         time.sleep(0.3)
-
-        if not self._star_gate():
-            self._pause("exit")
-            return
 
         self._choose_account_at_startup()
 
@@ -3812,14 +3010,9 @@ class ApplicationController:
 
     def _activate_slot(self, path: Path) -> None:
         global STATE_STORAGE_PATH
-        gh_user, gh_token = self.state.github_user, self.state.github_token
         STATE_STORAGE_PATH = path
         self.state = AccountSessionState.restore()
         self.game_time = None
-        if gh_token and (self.state.github_user, self.state.github_token) != (gh_user, gh_token):
-            self.state.github_user, self.state.github_token = gh_user, gh_token
-            if path.exists():
-                self.state.persist()
 
     def _write_slot(self, path: Path, token: str) -> None:
         global STATE_STORAGE_PATH
@@ -3833,8 +3026,6 @@ class ApplicationController:
             acc.token = token
             if not acc.cookie:
                 acc.cookie = self.state.cookie
-            if self.state.github_token:
-                acc.github_user, acc.github_token = self.state.github_user, self.state.github_token
             acc.persist()
         finally:
             STATE_STORAGE_PATH = keep
@@ -3999,7 +3190,6 @@ class ApplicationController:
             return
         print()
         sid = acc["id"]
-        gh_user, gh_token = self.state.github_user, self.state.github_token
         matching_slots = [p for p in account_slots() if extract_account_snowflake(read_slot_token(p)) == sid]
         if acc["path"] not in matching_slots:
             matching_slots.append(acc["path"])
@@ -4008,8 +3198,6 @@ class ApplicationController:
         for path in matching_slots:
             slot = "" if path == PRIMARY_STATE_PATH else path.stem
             for key in SECRET_FIELDS:
-                if key == "github_token" and was_current and len(accounts) == 1:
-                    continue
                 secret_store.discard(key, slot)
             try:
                 path.unlink()
@@ -4036,9 +3224,6 @@ class ApplicationController:
         remaining = [p for p in account_slots() if p not in matching_slots and read_slot_token(p)]
         if remaining:
             self._activate_slot(remaining[0])
-            if gh_token and not self.state.github_token:
-                self.state.github_user, self.state.github_token = gh_user, gh_token
-                self.state.persist()
             self._connect_account()
             self._remember_account()
             T.success("account", f"Now using {self.account_name or 'next saved account'}")
@@ -4046,11 +3231,9 @@ class ApplicationController:
             return
 
         STATE_STORAGE_PATH = PRIMARY_STATE_PATH
-        self.state = AccountSessionState(github_user=gh_user, github_token=gh_token)
+        self.state = AccountSessionState()
         self.game_time = None
         self.account_name = ""
-        if gh_token:
-            self.state.persist()
         T.warning("account", "No saved accounts left, log in to add one.")
         if self._prepare_account(startup=False):
             self._connect_account()
@@ -4340,10 +3523,6 @@ class ApplicationController:
         return accepted
 
     def trigger_playtime_ingestion(self, default_games: int | None = None, default_hours: float = 1.0, label: str = "Game Time") -> None:
-        if not self._star_gate(quiet=True):
-            self.terminal.failure("star", f"Star/follow check failed, {label} stopped.")
-            self._pause()
-            return
         if not self._ensure_runtime_readiness():
             self._pause()
             return
@@ -4564,10 +3743,6 @@ class ApplicationController:
 
     def trigger_streaming(self) -> None:
         T = self.terminal
-        if not self._star_gate(quiet=True):
-            T.failure("star", "Star/follow check failed, Streaming stopped.")
-            self._pause()
-            return
         if not self._ensure_runtime_readiness():
             self._pause()
             return
@@ -4644,18 +3819,10 @@ class ApplicationController:
         print()
         T.separator()
         T.log(f"{T.COLOR_PRIMARY}Game Variety{T.COLOR_RESET}")
-        if not self._star_gate(quiet=True):
-            T.failure("star", "Star/follow check failed before Game Variety, stopping.")
-            self._pause()
-            return
         self._run_claim(*variety_params)
         if stream == 0:
             T.separator()
             T.log(f"{T.COLOR_PRIMARY}Streaming{T.COLOR_RESET}")
-            if not self._star_gate(quiet=True):
-                T.failure("star", "Star/follow check failed before Streaming, stopping.")
-                self._pause()
-                return
             self.run_gateway_live_streamer(*self._stream_args(1, minutes, tier))
         else:
             self._pause()

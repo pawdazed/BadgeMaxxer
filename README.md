@@ -32,6 +32,18 @@
 
 ---
 
+> **Fork note.** This is a fork of [ItzMeShadow999/BadgeMaxxer](https://github.com/ItzMeShadow999/BadgeMaxxer) (MIT) without the GitHub login, star and follow requirement. Your Discord token is still needed.
+>
+> Install it from source. The one-line installers below only work once this fork has a release of its own:
+>
+> ```sh
+> git clone https://github.com/pawdazed/BadgeMaxxer
+> cd BadgeMaxxer
+> python BadgeMaxxer.py
+> ```
+>
+> Update with `git pull`.
+
 ## What it does
 
 BadgeMaxxer levels three Discord profile badges from a menu in the terminal:
@@ -57,7 +69,7 @@ One command per system. It downloads BadgeMaxxer, checks every file against the 
 Open PowerShell (not Command Prompt) and run:
 
 ```powershell
-irm https://github.com/ItzMeShadow999/BadgeMaxxer/releases/latest/download/install.ps1 | iex
+irm https://github.com/pawdazed/BadgeMaxxer/releases/latest/download/install.ps1 | iex
 ```
 
 It installs into `%USERPROFILE%\BadgeMaxxer`. Guide: [docs/windows.md](docs/windows.md#install)
@@ -67,7 +79,7 @@ It installs into `%USERPROFILE%\BadgeMaxxer`. Guide: [docs/windows.md](docs/wind
 Open a terminal and run:
 
 ```sh
-curl -fsSL https://github.com/ItzMeShadow999/BadgeMaxxer/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/pawdazed/BadgeMaxxer/releases/latest/download/install.sh | sh
 ```
 
 If the terminal says `curl: command not found`, install curl first (Debian and Ubuntu: `sudo apt install curl`). It installs into `~/BadgeMaxxer`. Guide: [docs/linux.md](docs/linux.md#install)
@@ -77,7 +89,7 @@ If the terminal says `curl: command not found`, install curl first (Debian and U
 If you do not have Python 3.9 or newer yet, install it from https://www.python.org/downloads/ first. Then open Terminal and run:
 
 ```sh
-curl -fsSL https://github.com/ItzMeShadow999/BadgeMaxxer/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/pawdazed/BadgeMaxxer/releases/latest/download/install.sh | sh
 ```
 
 It installs into `~/BadgeMaxxer`. Guide: [docs/macos.md](docs/macos.md#install)
@@ -87,7 +99,7 @@ It installs into `~/BadgeMaxxer`. Guide: [docs/macos.md](docs/macos.md#install)
 In Termux, run the same command:
 
 ```sh
-curl -fsSL https://github.com/ItzMeShadow999/BadgeMaxxer/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/pawdazed/BadgeMaxxer/releases/latest/download/install.sh | sh
 ```
 
 A phone often breaks a long line when you copy it. The [Android guide](docs/android.md#install) has the same command in short lines, and the extra steps for Streaming, which needs proot-distro Debian.
@@ -97,14 +109,14 @@ A phone often breaks a long line when you copy it. The [Android guide](docs/andr
 On a Linux server or VPS, BadgeMaxxer can run the streamer around the clock as a systemd user service and send Game Time once a day, also for several Discord accounts at the same time. One command installs it and asks the setup questions:
 
 ```sh
-curl -fsSL https://github.com/ItzMeShadow999/BadgeMaxxer/releases/latest/download/install.sh | sh -s -- --server
+curl -fsSL https://github.com/pawdazed/BadgeMaxxer/releases/latest/download/install.sh | sh -s -- --server
 ```
 
 After the first setup, log out and back in once (over SSH: `exit`, then ssh in again), so the `badgemaxxer` command is found. Then `badgemaxxer status` shows what runs. Guide: [docs/server.md](docs/server.md#what-it-does)
 
 ### First start
 
-The install command starts BadgeMaxxer right away. On the first start it asks you to log in with GitHub (it shows a code to enter on github.com/login/device) and checks that you starred this repo and follow ItzMeShadow999. Where a browser opens, it asks `Auto-type the code` first: with **Yes** it enters the code on the GitHub page for you, and you only click **Authorize**. Then it asks for your Discord account token (a snippet for the browser console copies it for you, or you paste it yourself) and a cookie (fetched automatically, or pasted), and saves them to `session.json` next to the script. Use **Manage Accounts** > **Refresh Credentials & Cookie** in the menu to change them later or to switch accounts.
+The install command starts BadgeMaxxer right away. On the first start it asks for your Discord account token (a snippet for the browser console copies it for you, or you paste it yourself) and a cookie (fetched automatically, or pasted), and saves them to `session.json` next to the script. Use **Manage Accounts** > **Refresh Credentials & Cookie** in the menu to change them later or to switch accounts.
 
 Step by step: [Windows](docs/windows.md#first-start), [Linux](docs/linux.md#first-start), [macOS](docs/macos.md#first-start), [Android](docs/android.md#first-start)
 
@@ -187,7 +199,7 @@ Step by step for your system: [Windows](docs/windows.md#game-time), [Linux](docs
 - **Manual** runs today's batch now.
 - **Auto** sets up a daily task (time of day, default 09:00), removes it, or shows its status. The task is called `BadgeMaxxer Game Time` in Windows Task Scheduler, the full task also runs on battery and runs late when the PC was off or asleep at that time. If Windows refuses the full task, a basic form is set up that does neither (see [Windows](docs/windows.md#game-time)). On a Linux desktop it is a cron line marked `# BadgeMaxxer Game Time`, so cron has to be installed and running: it checks every hour and opens a terminal window once the time has passed, also later that day when the computer was off at that time. On macOS and Android run Manual once a day, or start `--run` from your own scheduler.
 - Each run reuses your saved token, fetches a fresh cookie (a saved `cf_clearance` is kept) and continues with the next titles after the last one sent. If a batch is refused, the run stops and the next one continues from that title. A `401` or `403` means the credentials need a refresh: use **Manage Accounts** > **Refresh Credentials & Cookie**. When every title has been sent once, it says so and you can remove the daily task.
-- It needs a saved account token and a passed GitHub star and follow check, so run BadgeMaxxer once and log in first.
+- It needs a saved account token, so run BadgeMaxxer once and log in first.
 - Progress is kept in `GameTime/gametime_auto.json`, for this install and not for a Discord account: after you switch accounts the next run goes on after the last title sent, and the 24h a day count carries over. Only one run can be active at a time.
 
 ### Without the menu
@@ -250,10 +262,8 @@ Everything about streaming and the Watcher: [docs/streaming.md](docs/streaming.m
 
 - Windows, Linux, macOS or Android (Termux). The fingerprint option is Windows only.
 - Python 3.9 or newer. On Windows the installer installs Python 3.12 with winget if it finds none and winget exists (without winget it prints a message and stops), on macOS get it from python.org.
-- On Linux: `curl` or `wget`, and Python with `venv` (on Debian and Ubuntu: `python3-venv`). `wl-copy`, `xclip` or `xsel` (on KDE Plasma the built-in Klipper also works) are optional, for copying the token snippet and the GitHub login code and for pasting with Ctrl+V in the token prompts. `secret-tool` is recommended so tokens go to the desktop keyring instead of a plaintext file (Debian and Ubuntu: `libsecret-tools`, Arch and Fedora: `libsecret`).
+- On Linux: `curl` or `wget`, and Python with `venv` (on Debian and Ubuntu: `python3-venv`). `wl-copy`, `xclip` or `xsel` (on KDE Plasma the built-in Klipper also works) are optional, for copying the token snippet and for pasting with Ctrl+V in the token prompts. `secret-tool` is recommended so tokens go to the desktop keyring instead of a plaintext file (Debian and Ubuntu: `libsecret-tools`, Arch and Fedora: `libsecret`).
 - `websockets` and `davey` (0.2.0 or newer) for the Watcher (voice and stream connection with DAVE encryption). The installers and Start Watcher install them if they are missing or too old. On Windows the Watcher needs 64-bit x86 Python 3.11 or newer, davey has no build for older Python or for Windows on ARM. davey has no build for Android either: the installer skips it in plain Termux, and the Watcher runs inside proot-distro Debian, where the ready-made package installs.
-- `pillow` (optional): `Auto-type the code` at the GitHub login uses it and installs it when it is missing.
-- `pyautogui` (optional): only for `Auto-type the code` at the GitHub login, installed the first time you pick **Yes**. On Linux it works through X11, and the label that follows the pointer also needs `tkinter`.
 - `truststore` (Python 3.10 or newer, optional): certificates are checked through the system like in a browser. The installers add it.
 - For Streaming: a 64-bit system (x86_64 or arm64), Node.js 22.18 or newer with `npm`, and a release build of `ffmpeg` with the libx264 encoder on PATH (development builds with a version like `N-129150` break the stream). When they are missing or too old, BadgeMaxxer offers to install them: winget or Chocolatey on Windows, your package manager on Linux (Node.js 24 from NodeSource on apt and dnf systems), Homebrew on macOS (Apple silicon, or an Intel Mac that already has Homebrew). It installs the two npm packages from `Streamer/package.json` into `Streamer/` on first use, and again when their versions change.
   - Fedora's `ffmpeg-free` and openSUSE's `ffmpeg` have no libx264: use ffmpeg from RPM Fusion or Packman.
@@ -279,19 +289,19 @@ To pin an exact version, or to read the installer before running it:
 
 ```powershell
 $env:BADGEMAXXER_TAG = "v1.4.3"
-irm https://github.com/ItzMeShadow999/BadgeMaxxer/releases/download/v1.4.3/install.ps1 -OutFile install.ps1
+irm https://github.com/pawdazed/BadgeMaxxer/releases/download/v1.4.3/install.ps1 -OutFile install.ps1
 notepad install.ps1
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
 `BADGEMAXXER_TAG` stays set in that PowerShell window, so later install commands there install the same version. Open a new window to get the latest one.
 
-Four more variables change how BadgeMaxxer behaves: `BADGEMAXXER_NO_AUTOFILL` and `BADGEMAXXER_AUTOFILL_DELAY` ([GitHub code autofill](docs/troubleshooting.md#github-code-autofill)), `BADGEMAXXER_NO_CRT` ([Closing animation](docs/troubleshooting.md#closing-animation)) and, on Linux, `BADGEMAXXER_NO_TRAY` ([No tray icon on Linux](docs/troubleshooting.md#no-tray-icon-on-linux)).
+Two more variables change how BadgeMaxxer behaves: `BADGEMAXXER_NO_CRT` ([Closing animation](docs/troubleshooting.md#closing-animation)) and, on Linux, `BADGEMAXXER_NO_TRAY` ([No tray icon on Linux](docs/troubleshooting.md#no-tray-icon-on-linux)).
 
 On Linux, macOS and Android:
 
 ```sh
-curl -fsSLO https://github.com/ItzMeShadow999/BadgeMaxxer/releases/download/v1.4.3/install.sh
+curl -fsSLO https://github.com/pawdazed/BadgeMaxxer/releases/download/v1.4.3/install.sh
 less install.sh
 BADGEMAXXER_TAG=v1.4.3 sh install.sh
 ```
@@ -325,7 +335,7 @@ Created while it runs:
 
 | File | Purpose |
 |---|---|
-| `session.json` | Token, cookie, GitHub login, fingerprint, totals and Streaming settings (created on first run) |
+| `session.json` | Token, cookie, fingerprint, totals and Streaming settings (created on first run) |
 | `session.json.broken-<time>` | A `session.json` that could not be read, moved aside, BadgeMaxxer then starts fresh |
 | `data/games.json` | Cached games catalog from `cdn.discordapp.com/detectables/games.json`. Delete it to refresh. |
 | `.venv/` | Linux, macOS and Android: the virtual environment with the Python packages (made by `install.sh`) |
@@ -351,8 +361,7 @@ Everything in this table is in `.gitignore`. Some of these files hold tokens: ne
 
 ## Notes
 
-- `session.json` and `Watcher/watcher_session.json` keep the Discord tokens, cookie, analytics token, GitHub token and fingerprint encrypted with Windows DPAPI (tied to your Windows user) or in the Linux desktop keyring (needs `secret-tool` from libsecret). On Windows the files are also locked to your user with an ACL. Without `secret-tool` on Linux, and always on macOS and Android, they are stored in plaintext with mode 0600 and a warning. Old plaintext files are migrated on the next start. This does not stop a program already running as you from asking for the secrets.
-- The GitHub login is only used to check your star and follow, and requests no scopes (public read only). To revoke it, remove the app under GitHub Settings > Applications.
+- `session.json` and `Watcher/watcher_session.json` keep the Discord tokens, cookie, analytics token and fingerprint encrypted with Windows DPAPI (tied to your Windows user) or in the Linux desktop keyring (needs `secret-tool` from libsecret). On Windows the files are also locked to your user with an ACL. Without `secret-tool` on Linux, and always on macOS and Android, they are stored in plaintext with mode 0600 and a warning. Old plaintext files are migrated on the next start. This does not stop a program already running as you from asking for the secrets.
 - `Streamer/streamertoken2.json` holds the streamer's token in plaintext (mode 0600 on Linux and macOS, locked to your user on Windows). Streaming from BadgeMaxxer normally does not create it: BadgeMaxxer leaves its token in `Streamer/streamertoken_handoff.json`, which `Streamer.js` reads and deletes on start (BadgeMaxxer removes it after two minutes, or when it exits, if the streamer never started). If that hand-off is missing or its token is rejected, or you run the printed command yourself, the streamer asks for the token and saves it there.
 - While BadgeMaxxer runs, the Discord desktop app on the same computer shows what it is doing in your Discord status (Rich Presence), but only when that app is logged into the same account as BadgeMaxxer. Otherwise BadgeMaxxer leaves your status alone.
 - On every start BadgeMaxxer checks your server list and joins the BadgeMaxxer help server if the account is not in it, the Watcher tries it once per account. Discord may want a captcha, which opens in your browser. Where no browser can open (SSH, Termux, proot-distro), they print the invite to join by hand and go on. BadgeMaxxer, the Watcher and the streamer fetch current Discord client properties from `cordapi.dolfi.es`.

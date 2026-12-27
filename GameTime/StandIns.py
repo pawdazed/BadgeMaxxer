@@ -631,9 +631,6 @@ class GameTime:
     def _pause(self, *args: Any, **kwargs: Any) -> Any:
         return self.app._pause(*args, **kwargs)
 
-    def _star_gate(self, *args: Any, **kwargs: Any) -> bool:
-        return self.app._star_gate(*args, **kwargs)
-
     def _ensure_runtime_readiness(self) -> bool:
         return self.app._ensure_runtime_readiness()
 
@@ -891,10 +888,6 @@ class GameTime:
 
     def trigger_quick_game_time(self, default_games: int, default_hours: float) -> None:
         T = self.terminal
-        if not self._star_gate(quiet=True):
-            T.failure("star", "Star/follow check failed, Game Time stopped.")
-            self._pause()
-            return
         T.display_header()
         params = self._ask_claim_params("Game Time", default_games, default_hours)
         if params == BACK_TO_MENU:
@@ -941,10 +934,6 @@ class GameTime:
                     continue
                 hours = self._pick_game_time_plan(titles)
                 if hours == BACK_TO_MENU or hours is None:
-                    continue
-                if not self._star_gate(quiet=True):
-                    T.failure("star", "Star/follow check failed, Game Time stopped.")
-                    self._pause()
                     continue
                 self.run_real_game_time(titles, hours)
                 return

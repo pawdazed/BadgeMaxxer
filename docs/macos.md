@@ -7,9 +7,6 @@ Menu and setting names are given in English. On a Mac set to another language th
 ## Before you start
 
 - **Read this first:** BadgeMaxxer uses a Discord user token and sends generated activity, which breaks Discord's Terms of Service. Accounts that use it can be banned. Use a throwaway account, at your own risk.
-- You need a **GitHub account**. BadgeMaxxer only runs after you log in with GitHub, star the repository and follow its author. Do both now, then the first start goes through in one go:
-  - Star: https://github.com/ItzMeShadow999/BadgeMaxxer (button **Star** at the top)
-  - Follow: https://github.com/ItzMeShadow999 (button **Follow**)
 - You need the **Discord account** you want to level. BadgeMaxxer shows you how to copy its token on the first start.
 - You need **Python 3.9 or newer**. The installer does not install Python on macOS. Get it from python.org, see [Install Python](#install-python).
 - For **Streaming** you also need Node.js 22.18 or newer and ffmpeg. On Apple silicon, Homebrew installs both. You can do this later, see [Install Node.js and ffmpeg](#install-nodejs-and-ffmpeg). Homebrew needs a Mac user with administrator rights.
@@ -55,7 +52,7 @@ You should see the version you just installed, for example `Python 3.15.2`.
 2. Copy this line, paste it into Terminal and press Return:
 
 ```sh
-curl -fsSL https://github.com/ItzMeShadow999/BadgeMaxxer/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/pawdazed/BadgeMaxxer/releases/latest/download/install.sh | sh
 ```
 
 3. Wait. You should see lines like these (the version, the checksums and the user name differ):
@@ -91,50 +88,16 @@ The yellow line `Streaming needs Node.js 22.18 or newer and ffmpeg ...` is a hin
 To install or go back to one exact version, put its tag into this line. The tags are on the [Releases page](https://github.com/ItzMeShadow999/BadgeMaxxer/releases). Use the same tag in both places, `v1.4.3` is only an example:
 
 ```sh
-curl -fsSL https://github.com/ItzMeShadow999/BadgeMaxxer/releases/download/v1.4.3/install.sh | BADGEMAXXER_TAG=v1.4.3 sh
+curl -fsSL https://github.com/pawdazed/BadgeMaxxer/releases/download/v1.4.3/install.sh | BADGEMAXXER_TAG=v1.4.3 sh
 ```
 
 ## First start
 
 Every line BadgeMaxxer prints starts with the time. `✓` means done, `!` is a warning, `✗` is an error. On the first start it asks for everything once, in this order. Use ↑ and ↓ to move in a menu and Return to pick.
 
-### GitHub login
-
-BadgeMaxxer shows:
-
-```text
-BadgeMaxxer needs you to log in with GitHub, star https://github.com/ItzMeShadow999/BadgeMaxxer and follow https://github.com/ItzMeShadow999
-Open https://github.com/login/device and enter the code ABCD-1234
-The page is opening in your browser and the code is in your clipboard, paste it there.
-waiting for you to approve in the browser...
-```
-
-1. Your browser opens the GitHub page. Log in to GitHub if it asks.
-2. Paste the code (Cmd+V), click **Continue**, then **Authorize**.
-3. Back in Terminal you should see:
-
-```text
-✓ star · verified, thanks for the star
-✓ follow · verified, thanks for following ItzMeShadow999
-```
-
-If you have not starred or followed yet, it stops with `✗ star · you have not starred ItzMeShadow999/BadgeMaxxer. Star it, then run BadgeMaxxer again.` or `✗ follow · you are not following ItzMeShadow999. Follow https://github.com/ItzMeShadow999, then run BadgeMaxxer again.` Star or follow, then [start BadgeMaxxer again](#start-badgemaxxer-again). The GitHub login is saved, later starts only show `checking your star...`.
-
-The login asks for no permissions on your GitHub account, it is only used to check the star and the follow. The code is valid for about 15 minutes, after that BadgeMaxxer says `login timed out, run BadgeMaxxer again`.
-
-BadgeMaxxer first asks `Auto-type the code` with two choices: `Yes (I am logged in to GitHub in my browser)` and `No (I will paste it)`. The question only appears where a browser can open, and you can turn it off, see [GitHub code autofill](troubleshooting.md#github-code-autofill). **No** is the way described in the steps above.
-
-With **Yes**, BadgeMaxxer opens the page, moves the mouse and types the code for you. It waits 6 seconds for the page first. Take your hands off the mouse and keyboard until it is done, and move the mouse into a screen corner to stop it. It looks at the screen for GitHub's green buttons, types the code and clicks **Continue**. You still click **Authorize** yourself: BadgeMaxxer only moves the pointer onto that button. When it is done you see `✓ github · code entered, click Authorize in the browser if it asks`. The first time, it installs two Python packages for this (`pyautogui` and `pillow`).
-
-If it cannot find the buttons it says `! github · could not find the GitHub buttons on screen, typing the code instead` and types the code without looking. If typing fails altogether it says `! github · could not type the code (<reason>), paste it from your clipboard`, and you paste the code as in the steps above.
-
-On macOS no pointer label is drawn. The autofill is the same otherwise.
-
-macOS only lets an app press keys if it is allowed under System Settings > **Privacy & Security** > **Accessibility**. If nothing is typed although BadgeMaxxer says `code entered, ...`, allow the app BadgeMaxxer runs in (for example Terminal) there, or choose **No** and paste the code: it is in your clipboard.
-
 ### No keyring on macOS
 
-When BadgeMaxxer saves the GitHub login, it prints:
+When BadgeMaxxer saves your login, it prints:
 
 ```text
 secret store: no keyring BadgeMaxxer can use on this system, secrets are stored in plaintext with mode 0600.
@@ -206,7 +169,7 @@ Esc or q goes back one menu. Ctrl+C (Control, not Cmd) in a menu quits BadgeMaxx
 
 Everything stays in `~/BadgeMaxxer`:
 
-- `session.json` holds the Discord token, the cookie, the analytics token and the GitHub login.
+- `session.json` holds the Discord token, the cookie and the analytics token.
 - `Watcher/watcher_session.json` holds the alt account's token for the Watcher.
 - When Streaming starts, BadgeMaxxer hands its token to the streamer through a short-lived file that the streamer deletes at once. Only if you start the streamer yourself does it save its token in `Streamer/streamertoken2.json`.
 
@@ -224,7 +187,7 @@ No shortcut is created. Open Terminal and run this, from any folder:
 ~/BadgeMaxxer/.venv/bin/python ~/BadgeMaxxer/BadgeMaxxer.py
 ```
 
-Later starts skip the questions: you should see `checking your star...`, the two `✓` lines for star and follow, `✓ auth · User token loaded from state` and `✓ auth · Clearance cookie loaded from state`.
+Later starts skip the questions: you should see `✓ auth · User token loaded from state` and `✓ auth · Clearance cookie loaded from state`.
 
 Running the [install command](#install) again also starts BadgeMaxxer, and updates it on the way.
 
@@ -257,7 +220,7 @@ Pick **Exit** in the main menu, or press Ctrl+C. When you pick **Exit** or press
 2. Run the install command again in Terminal:
 
 ```sh
-curl -fsSL https://github.com/ItzMeShadow999/BadgeMaxxer/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/pawdazed/BadgeMaxxer/releases/latest/download/install.sh | sh
 ```
 
 3. You should see `Python packages already installed: websockets davey truststore` (or a list of packages it installs), then `Starting BadgeMaxxer`.
@@ -556,7 +519,6 @@ brew autoremove
    The second command removes the libraries ffmpeg brought along that nothing else uses. To remove Homebrew itself, follow "Uninstall Homebrew" on https://github.com/Homebrew/install.
 5. Optional: if you set up ffmpeg by hand on an Intel Mac, delete the folder `~/ffmpeg` (`rm -rf ~/ffmpeg`) and the line that starts with `export FFMPEG_PATH=` in `~/.zprofile` (`open -e ~/.zprofile`).
 6. Optional: if you allowed an app to control Terminal, turn it off again in System Settings > **Privacy & Security** > **Automation**.
-7. Optional: revoke the GitHub login under GitHub Settings > Applications > Authorized OAuth Apps.
 8. Optional: leave the BadgeMaxxer help server in Discord. The Discord token you pasted keeps working until Discord resets it, for example when you log out of that browser session or change the password.
 
 Python from python.org can stay installed.
@@ -600,13 +562,7 @@ Right after a new release its files may not be uploaded yet: `curl` then fails w
 
 ### CERTIFICATE_VERIFY_FAILED
 
-BadgeMaxxer stops at the GitHub login or the star check with:
-
-```text
-✗ star · could not verify your star (GitHub's certificate could not be verified. Open https://github.com once in your browser, turn off HTTPS scanning in your antivirus or disconnect a VPN, then try again). BadgeMaxxer needs this check to run.
-```
-
-or a Discord request fails with `[SSL: CERTIFICATE_VERIFY_FAILED]`. Try these in order:
+A Discord request fails with `[SSL: CERTIFICATE_VERIFY_FAILED]`. Try these in order:
 
 1. Make sure BadgeMaxxer runs with Python 3.10 or newer, then the installer adds `truststore`, which uses the certificates of macOS. See [Use a newer Python](#use-a-newer-python).
 2. With Python from python.org: open Finder > **Applications** > **Python 3.x** and double-click **Install Certificates.command**. Then start BadgeMaxxer again.

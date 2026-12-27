@@ -24,7 +24,7 @@ Using a user token like this breaks Discord's Terms of Service. Use a throwaway 
   - Node.js and `ffmpeg`, if they are missing or too old. The setup asks first (`Install now?`) and then uses `sudo`, `pkexec` or `doas`. On Arch this runs `pacman -Syu`, which updates every package.
   - Linger (`loginctl enable-linger`), if your user may not set it itself.
   - The system packages the installer adds on Debian and Ubuntu.
-- **One or more Discord accounts to level**, their tokens, and a **GitHub account** that stars the repository and follows its author, same as everywhere else in BadgeMaxxer.
+- **One or more Discord accounts to level** and their tokens.
 - **Memory.** Each streamer needs about 300 MB. With several accounts the setup compares that with the free memory of the server.
 - **Someone who watches the stream.** Hours only count while a viewer is in the stream. If you leave the voice channel on Auto, the watchers of the BadgeMaxxer server do this, the account has to be in that server (see [Auto join](streaming.md#auto-join)). In a channel you pick yourself, somebody has to watch, or you run the Watcher with an alt account.
 
@@ -33,7 +33,7 @@ Using a user token like this breaks Discord's Terms of Service. Use a throwaway 
 Log in to the server as your normal user (not root, not with `sudo`) and run:
 
 ```sh
-curl -fsSL https://github.com/ItzMeShadow999/BadgeMaxxer/releases/latest/download/install.sh | sh -s -- --server
+curl -fsSL https://github.com/pawdazed/BadgeMaxxer/releases/latest/download/install.sh | sh -s -- --server
 ```
 
 The installer does the same as in [Install](linux.md#install) (checks every file against the release checksums, creates `~/BadgeMaxxer` and a Python environment there). Instead of the main menu it then starts the setup:
@@ -70,7 +70,6 @@ The network check failed
 
 ### 2. Login
 
-- **GitHub login.** On a server there is no browser, so it tells you to log in on your phone or PC: open `https://github.com/login/device` (or scan the QR code in the terminal), log in and type the code shown under it. The code works for 15 minutes. Then BadgeMaxxer checks the star and the follow. This is the only time the server mode checks GitHub, the daily Game Time run does not. The GitHub login is asked once, also with several accounts.
 - **Which accounts.** If no Discord account is saved in this BadgeMaxxer folder yet, it first asks for a login (see the next point). Then it lists the saved accounts:
 
   ```text

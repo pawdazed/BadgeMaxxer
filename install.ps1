@@ -1,4 +1,4 @@
-$Owner  = "ItzMeShadow999"
+$Owner  = "pawdazed"
 $Repo   = "badgemaxxer"
 $Tag    = $env:BADGEMAXXER_TAG
 $Releases = "https://github.com/$Owner/$Repo/releases"

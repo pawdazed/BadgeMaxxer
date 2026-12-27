@@ -5,9 +5,6 @@ Step by step for Linux desktops (GNOME, KDE Plasma and others) and for servers y
 ## Before you start
 
 - **Read this first:** BadgeMaxxer uses a Discord user token and sends generated activity, which breaks Discord's Terms of Service. Accounts that use it can be banned. Use a throwaway account, at your own risk.
-- You need a **GitHub account**. BadgeMaxxer only runs after you log in with GitHub, star the repository and follow its author. Do both now, then the first start goes through in one go:
-  - Star: https://github.com/ItzMeShadow999/BadgeMaxxer (button **Star** at the top)
-  - Follow: https://github.com/ItzMeShadow999 (button **Follow**)
 - You need the **Discord account** you want to level. BadgeMaxxer shows you how to copy its token on the first start.
 - For **Streaming**, someone has to watch the stream: a second Discord account (an "alt") for the [Watcher](#watcher), or a friend.
 - Install BadgeMaxxer as your **normal user**. Do not put `sudo` in front of the install command, it would install into root's home folder.
@@ -99,7 +96,7 @@ Install with your package manager:
 
 ### Keyring
 
-BadgeMaxxer keeps your Discord token, the cookie and the GitHub login in `~/BadgeMaxxer/session.json`, the Watcher keeps the alt token in `~/BadgeMaxxer/Watcher/watcher_session.json`.
+BadgeMaxxer keeps your Discord token and the cookie in `~/BadgeMaxxer/session.json`, the Watcher keeps the alt token in `~/BadgeMaxxer/Watcher/watcher_session.json`.
 
 - With `secret-tool` installed and your desktop keyring unlocked (for example GNOME Keyring or KDE Wallet), the secrets go into the keyring. They show up there as "BadgeMaxxer token", "BadgeMaxxer cookie" and so on, and `session.json` only points to them.
 - Without `secret-tool`, the secrets stay in the file as plain text that only your user can read (mode 0600). BadgeMaxxer says so when it saves them:
@@ -127,7 +124,7 @@ The streamer saves a token of its own only when it had to ask you for one (see [
 
 ### Clipboard
 
-With a clipboard tool, BadgeMaxxer copies the token snippet and the GitHub code for you, and Ctrl+V pastes into its token prompts:
+With a clipboard tool, BadgeMaxxer copies the token snippet for you, and Ctrl+V pastes into its token prompts:
 
 - Wayland desktops: `wl-clipboard`
 - X11 desktops: `xclip` (or `xsel`)
@@ -145,7 +142,7 @@ Could not read the clipboard, paste with Ctrl+Shift+V or a right click.
 2. Copy this line, paste it into the terminal (Ctrl+Shift+V or a right click) and press Enter:
 
 ```sh
-curl -fsSL https://github.com/ItzMeShadow999/BadgeMaxxer/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/pawdazed/BadgeMaxxer/releases/latest/download/install.sh | sh
 ```
 
 3. On Debian and Ubuntu `sudo` may ask for your password, when the installer adds missing system packages.
@@ -189,7 +186,7 @@ It creates no menu entry and no desktop shortcut. To start BadgeMaxxer later, se
 To read the installer before it runs, download it, look at it, then run it:
 
 ```sh
-curl -fsSLO https://github.com/ItzMeShadow999/BadgeMaxxer/releases/latest/download/install.sh
+curl -fsSLO https://github.com/pawdazed/BadgeMaxxer/releases/latest/download/install.sh
 ```
 
 ```sh
@@ -205,38 +202,6 @@ To install one exact version, put `BADGEMAXXER_TAG=` and a tag from the Releases
 ## First start
 
 Every line BadgeMaxxer prints starts with the time. `✓` means done, `!` is a warning, `✗` is an error. On the first start it asks for everything once, in this order. Use ↑ and ↓ (or j and k) to move in a menu and Enter to pick.
-
-### GitHub login
-
-BadgeMaxxer shows:
-
-```text
-BadgeMaxxer needs you to log in with GitHub, star https://github.com/ItzMeShadow999/BadgeMaxxer and follow https://github.com/ItzMeShadow999
-Open https://github.com/login/device and enter the code ABCD-1234
-The page is opening in your browser and the code is in your clipboard, paste it there.
-waiting for you to approve in the browser...
-```
-
-1. On a desktop your browser opens the GitHub page. Without a desktop (over SSH) nothing opens: open https://github.com/login/device on any device, your phone works too.
-2. Log in to GitHub if it asks, enter the code (it is in your clipboard if you have a [clipboard tool](#clipboard)), click **Continue**, then **Authorize**.
-3. Back in BadgeMaxxer you should see:
-
-```text
-✓ star · verified, thanks for the star
-✓ follow · verified, thanks for following ItzMeShadow999
-```
-
-If you have not starred or followed yet, it stops with `✗ star · you have not starred ItzMeShadow999/BadgeMaxxer. Star it, then run BadgeMaxxer again.` or `✗ follow · you are not following ItzMeShadow999. Follow https://github.com/ItzMeShadow999, then run BadgeMaxxer again.` Star or follow, then [start BadgeMaxxer again](#start-badgemaxxer-again). The GitHub login is saved, later starts only show `checking your star...`.
-
-The login asks for no permissions on your GitHub account, it is only used to check the star and the follow. The code is valid for about 15 minutes, after that BadgeMaxxer says `login timed out, run BadgeMaxxer again`.
-
-BadgeMaxxer first asks `Auto-type the code` with two choices: `Yes (I am logged in to GitHub in my browser)` and `No (I will paste it)`. The question only appears where a browser can open, and you can turn it off, see [GitHub code autofill](troubleshooting.md#github-code-autofill). **No** is the way described in the steps above.
-
-With **Yes**, BadgeMaxxer opens the page, moves the mouse and types the code for you. It waits 6 seconds for the page first. Take your hands off the mouse and keyboard until it is done, and move the mouse into a screen corner to stop it. It looks at the screen for GitHub's green buttons, types the code and clicks **Continue**. You still click **Authorize** yourself: BadgeMaxxer only moves the pointer onto that button. When it is done you see `✓ github · code entered, click Authorize in the browser if it asks`. The first time, it installs two Python packages for this (`pyautogui` and `pillow`).
-
-If it cannot find the buttons it says `! github · could not find the GitHub buttons on screen, typing the code instead` and types the code without looking. If typing fails altogether it says `! github · could not type the code (<reason>), paste it from your clipboard`, and you paste the code as in the steps above.
-
-On Linux a small blue label follows the pointer while this runs. It needs an X11 desktop and `tkinter`. Without them you get `! tag · the Detecting tag needs an X11 desktop (no DISPLAY found)` or `! tag · the Detecting tag needs tkinter, install it with: sudo apt install python3-tk (Debian/Ubuntu), sudo dnf install python3-tkinter (Fedora) or sudo pacman -S tk (Arch)`. The autofill goes on without the label. Over SSH no browser opens, so the question does not appear.
 
 ### Discord token
 
@@ -335,7 +300,7 @@ Type this in a terminal, from any folder. It works the same in bash, zsh and fis
 ~/BadgeMaxxer/.venv/bin/python ~/BadgeMaxxer/BadgeMaxxer.py
 ```
 
-Your logins are saved, so after `checking your star...` it goes straight to the main menu.
+Your logins are saved, so it goes straight to the main menu.
 
 Always start it with the Python in `~/BadgeMaxxer/.venv`. Your system's `python3` does not have the packages the Watcher needs.
 
@@ -381,7 +346,7 @@ Pick **Exit** in the main menu, or press Ctrl+C. When you pick **Exit** or press
 2. Run the install command again:
 
 ```sh
-curl -fsSL https://github.com/ItzMeShadow999/BadgeMaxxer/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/pawdazed/BadgeMaxxer/releases/latest/download/install.sh | sh
 ```
 
 3. It replaces the program files with the newest release and starts BadgeMaxxer. The virtual environment is reused, so you should see `Python packages already installed: websockets davey truststore`.
@@ -716,7 +681,7 @@ Without tmux, BadgeMaxxer prints the command instead:
 
 Open a second SSH session and paste that line. The streamer asks `token of the account that streams: ` once, paste the token of the account BadgeMaxxer uses (it is saved in `Streamer/streamertoken2.json`). It stops when that SSH session closes, so tmux is the better way.
 
-Also over SSH: the GitHub login page and the help server captcha do not open, see [First start](#first-start). The keyring is usually not reachable, so the secrets are saved in plain text with mode 0600 ([Keyring](#keyring)).
+Also over SSH: the help server captcha does not open, see [First start](#first-start). The keyring is usually not reachable, so the secrets are saved in plain text with mode 0600 ([Keyring](#keyring)).
 
 ## Watcher
 
@@ -754,7 +719,7 @@ The Watcher writes a debug log without tokens to `~/BadgeMaxxer/Watcher/watcher_
 ```
 
 2. Close BadgeMaxxer, stop the streamer (`end` in its window) and the Watcher (Ctrl+C).
-3. If you use a keyring, remove BadgeMaxxer's entries. In your keyring app (for example "Passwords and Keys" on GNOME, KWalletManager on KDE) delete the entries named "BadgeMaxxer token", "BadgeMaxxer cookie", "BadgeMaxxer analytics_token", "BadgeMaxxer github_token" and "BadgeMaxxer watcher_token". Accounts you added with **Manage Accounts** > **Add Another Account** have entries with the same labels, so delete all of them. Or with the keyring unlocked, in a terminal:
+3. If you use a keyring, remove BadgeMaxxer's entries. In your keyring app (for example "Passwords and Keys" on GNOME, KWalletManager on KDE) delete the entries named "BadgeMaxxer token", "BadgeMaxxer cookie", "BadgeMaxxer analytics_token" and "BadgeMaxxer watcher_token". Accounts you added with **Manage Accounts** > **Add Another Account** have entries with the same labels, so delete all of them. Or with the keyring unlocked, in a terminal:
 
 ```sh
 secret-tool clear service badgemaxxer
@@ -786,7 +751,7 @@ fish:
 rm ~/.config/fish/functions/badgemaxxer.fish
 ```
 
-6. Optional: remove the GitHub login under GitHub > Settings > Applications > Authorized OAuth Apps, and leave the BadgeMaxxer help server in Discord.
+6. Optional: leave the BadgeMaxxer help server in Discord.
 
 Programs installed for Streaming stay installed: Node.js, ffmpeg, cron, and on Debian, Ubuntu and Fedora the NodeSource package source. Remove them with your package manager if nothing else needs them. For Node.js from NodeSource, on Debian and Ubuntu:
 
@@ -819,7 +784,7 @@ More problems and fixes for all systems: [Troubleshooting](troubleshooting.md).
 `Could not load release checksums, nothing was installed: could not find the latest release on github.com. ...`: the installer could not reach GitHub. Check your internet connection and run the install command again. If it keeps failing, name the version yourself. Take the newest tag from https://github.com/ItzMeShadow999/BadgeMaxxer/releases, for example:
 
 ```sh
-curl -fsSL https://github.com/ItzMeShadow999/BadgeMaxxer/releases/latest/download/install.sh | BADGEMAXXER_TAG=v1.4.3 sh
+curl -fsSL https://github.com/pawdazed/BadgeMaxxer/releases/latest/download/install.sh | BADGEMAXXER_TAG=v1.4.3 sh
 ```
 
 `Could not install <file> : download failed` or `... checksum mismatch ...` means a file did not arrive or arrived broken. Nothing was changed, run the install command again.

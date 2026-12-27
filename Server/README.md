@@ -5,7 +5,7 @@ The server mode of BadgeMaxxer, Linux only. `server.py` sets up a streamer for e
 Install and set up in one go, on the server as your normal user:
 
 ```
-curl -fsSL https://github.com/ItzMeShadow999/BadgeMaxxer/releases/latest/download/install.sh | sh -s -- --server
+curl -fsSL https://github.com/pawdazed/BadgeMaxxer/releases/latest/download/install.sh | sh -s -- --server
 ```
 
 Then log out and back in once. Everything is explained in [Server mode](../docs/server.md).

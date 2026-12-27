@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-OWNER="ItzMeShadow999"
+OWNER="pawdazed"
 REPO="badgemaxxer"
 TAG="${BADGEMAXXER_TAG:-}"
 RELEASES="https://github.com/$OWNER/$REPO/releases"

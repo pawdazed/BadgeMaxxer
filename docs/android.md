@@ -30,7 +30,6 @@ Stand-ins need the Discord desktop app on the same device, so they never work on
 
 - Android 7 or newer.
 - Free space: about 1 GB for Termux with BadgeMaxxer, about 2 GB more for Debian with Streaming.
-- A GitHub account. BadgeMaxxer only runs after you star [the BadgeMaxxer repository](https://github.com/ItzMeShadow999/BadgeMaxxer) and follow [its author](https://github.com/ItzMeShadow999). Do both in your phone's browser before the first start.
 - The token of the Discord account you want to level.
 - For the Watcher: a second Discord account (an alt) and its token.
 
@@ -102,24 +101,6 @@ BadgeMaxxer is now in `~/BadgeMaxxer`. In Termux, `~` is `/data/data/com.termux/
 
 The installer starts BadgeMaxxer. The first start asks for three things. After that it remembers them.
 
-### GitHub login
-
-BadgeMaxxer shows:
-
-```
-BadgeMaxxer needs you to log in with GitHub, star https://github.com/ItzMeShadow999/BadgeMaxxer and follow https://github.com/ItzMeShadow999
-Open https://github.com/login/device and enter the code ABCD-1234
-waiting for you to approve in the browser...
-```
-
-1. Open [github.com/login/device](https://github.com/login/device) in your phone's browser and log in.
-2. Type the code that BadgeMaxxer shows and approve.
-3. Switch back to Termux. It shows `✓ star · verified, thanks for the star` and `✓ follow · verified, thanks for following ItzMeShadow999`.
-
-If you have not starred or followed yet, it says so and stops. Star and follow, then [start it again](#start-badgemaxxer-again). It does not ask for a new code.
-
-BadgeMaxxer does not ask `Auto-type the code` on a phone, because no browser opens from Termux. You always type the code yourself.
-
 ### Discord token
 
 1. BadgeMaxxer prints a snippet and the Network tab steps, then the menu **Use snippet**. On a phone pick **No (enter manually)**.
@@ -145,7 +126,7 @@ On Android you see this line when BadgeMaxxer saves your logins. It is normal:
 secret store: no keyring BadgeMaxxer can use on this system, secrets are stored in plaintext with mode 0600.
 ```
 
-Your token, cookie and GitHub login are saved as plain text in `~/BadgeMaxxer/session.json`. Mode 0600 means only Termux can read the file. Never share it, it holds your token.
+Your token and cookie are saved as plain text in `~/BadgeMaxxer/session.json`. Mode 0600 means only Termux can read the file. Never share it, it holds your token.
 
 ### The main menu
 
@@ -341,7 +322,7 @@ tmux
 
 A green bar appears at the bottom. Now type the five install lines from [Install](#install) step 3. The installer installs ffmpeg (`Installing system packages: ffmpeg ...`), the program files and the Python packages, then starts BadgeMaxxer.
 
-This is a second, separate install in `/root/BadgeMaxxer`. Log in again like in [First start](#first-start): GitHub, token, cookie.
+This is a second, separate install in `/root/BadgeMaxxer`. Log in again like in [First start](#first-start): token, cookie.
 
 ### Shortcut in Debian
 
@@ -555,7 +536,6 @@ Uninstall the Termux app in Android's settings. That deletes all of the above.
 
 ### GitHub and Discord
 
-- BadgeMaxxer keeps its GitHub login until you remove it: on GitHub, Settings > Applications > Authorized OAuth Apps.
 - Your Discord token keeps working until Discord changes it, for example when you change your password.
 
 ## Problems

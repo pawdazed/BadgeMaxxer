@@ -36,9 +36,8 @@ HANDOFF_LOCK = STREAMER_DIR / ".handoff.lock"
 WATCHER_SCRIPT = WORKSPACE_DIR / "Watcher" / "stream_watcher.py"
 GAMETIME_SCRIPT = WORKSPACE_DIR / "GameTime" / "GameTime.py"
 VENV_PYTHON = WORKSPACE_DIR / ".venv" / "bin" / "python"
-RELEASES = "https://github.com/ItzMeShadow999/BadgeMaxxer/releases"
+RELEASES = "https://github.com/pawdazed/BadgeMaxxer/releases"
 USER_AGENT = "BadgeMaxxer-server"
-GITHUB_DEVICE_URL = "https://github.com/login/device"
 
 PARTS = ("streamer", "watcher", "gametime")
 STREAMER_TEMPLATE = "badgemaxxer-streamer@.service"
@@ -281,23 +280,6 @@ def qr_lines(text: str) -> list[str]:
         else:
             out.append("".join({(0, 0): "█", (0, 1): "▀", (1, 0): "▄", (1, 1): " "}[p] for p in pairs))
     return out
-
-
-def server_github_login(bm: Any) -> None:
-    original = bm.github_device_login
-
-    def login(T: Any) -> str:
-        if not bm.can_open_browser():
-            info("This server has no browser, so log in to GitHub on your phone or PC:")
-            info(f"open {paint(1, GITHUB_DEVICE_URL)} (or scan the code below), log in there")
-            info("and type the code shown under it. The code works for 15 minutes.")
-            print()
-            for line in qr_lines(GITHUB_DEVICE_URL):
-                print(f"    {line}")
-            print()
-        return original(T)
-
-    bm.github_device_login = login
 
 
 def slot_path(acc: dict[str, Any]) -> Path | None:
@@ -1534,7 +1516,6 @@ def run_gametime_child(account_id: str) -> int:
     if owner.isdigit() and owner != acc["id"]:
         print(f"the saved login of {label(acc)} belongs to another account now ({owner}). Run: badgemaxxer setup")
         return EXIT_USAGE
-    bm.ApplicationController._star_gate = lambda self, quiet=False: True
     spec = importlib.util.spec_from_file_location("badgemaxxer_gametime", GAMETIME_SCRIPT)
     if spec is None or spec.loader is None:
         print(f"cannot load {GAMETIME_SCRIPT}")
@@ -1946,12 +1927,8 @@ def cmd_setup(args: argparse.Namespace) -> int:
         if bm.arrow_menu("The network check failed", ["Stop here (recommended)", "Go on anyway"]) != 1:
             return EXIT_FAILED
 
-    title(f"{next(step)}. GitHub")
     app = bm.ApplicationController()
     cfg = load_config()
-    server_github_login(bm)
-    if not app._star_gate():
-        return EXIT_FAILED
 
     title(f"{next(step)}. Accounts")
     chosen = choose_accounts(bm, app, cfg)

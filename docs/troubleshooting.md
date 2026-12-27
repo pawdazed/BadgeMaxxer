@@ -19,11 +19,9 @@ One section per problem. Each one shows what you see, why it happens and how to 
 **First start**
 
 - [Secret store says plaintext](#secret-store-says-plaintext)
-- [GitHub login, star and follow](#github-login-star-and-follow)
 - [Captcha and no browser](#captcha-and-no-browser)
 - [Token or cookie rejected](#token-or-cookie-rejected)
 - [Ctrl+V does not paste the token](#ctrlv-does-not-paste-the-token)
-- [GitHub code autofill](#github-code-autofill)
 - [Closing animation](#closing-animation)
 
 **Game Time**
@@ -99,13 +97,13 @@ Could not load release checksums, nothing was installed: could not find the late
 Windows (PowerShell):
 
 ```powershell
-irm https://github.com/ItzMeShadow999/BadgeMaxxer/releases/latest/download/install.ps1 | iex
+irm https://github.com/pawdazed/BadgeMaxxer/releases/latest/download/install.ps1 | iex
 ```
 
 Linux, macOS, Termux (Terminal):
 
 ```sh
-curl -fsSL https://github.com/ItzMeShadow999/BadgeMaxxer/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/pawdazed/BadgeMaxxer/releases/latest/download/install.sh | sh
 ```
 
 On a phone, use the [short lines](#commands-break-on-a-phone) instead.
@@ -150,7 +148,7 @@ Could not load release checksums, nothing was installed: could not find the late
    ```
 
    ```powershell
-   irm https://github.com/ItzMeShadow999/BadgeMaxxer/releases/latest/download/install.ps1 | iex
+   irm https://github.com/pawdazed/BadgeMaxxer/releases/latest/download/install.ps1 | iex
    ```
 
    The version stays set until you close this PowerShell window.
@@ -158,7 +156,7 @@ Could not load release checksums, nothing was installed: could not find the late
    Linux, macOS (Terminal):
 
    ```sh
-   curl -fsSL https://github.com/ItzMeShadow999/BadgeMaxxer/releases/latest/download/install.sh | BADGEMAXXER_TAG=v1.4.3 sh
+   curl -fsSL https://github.com/pawdazed/BadgeMaxxer/releases/latest/download/install.sh | BADGEMAXXER_TAG=v1.4.3 sh
    ```
 
    Termux: first this line, then the [short lines](#commands-break-on-a-phone):
@@ -337,11 +335,7 @@ Then run the install command again (see [Installer says HTTP 403](#installer-say
 
 **You see:**
 
-```text
-✗ github · could not start GitHub login (GitHub's certificate could not be verified. Open https://github.com once in your browser, turn off HTTPS scanning in your antivirus or disconnect a VPN, then try again)
-```
-
-or the same text inside `✗ star · could not verify your star (...). BadgeMaxxer needs this check to run.`, or a message with `[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate`, for example:
+A message with `[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate`, for example:
 
 ```text
 ✗ auth · Could not reach Discord ([SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:<number>)), check the internet connection
@@ -387,7 +381,7 @@ Debian inside Termux may show the `secret-tool` line instead.
 
 Windows (rare): `Windows DPAPI failed, secrets are stored in plaintext.`, `could not read the Windows user name, file permissions were not tightened.` or `could not tighten permissions on <file>.`
 
-**Why:** BadgeMaxxer saves your Discord token, cookie and GitHub login in `session.json` in the BadgeMaxxer folder. On Windows they are encrypted for your Windows user. On Linux they go into the desktop keyring through the program `secret-tool`. Where neither is possible they are written as plain text into `session.json`, and only your user can read the file (mode 0600). BadgeMaxxer works the same in both cases.
+**Why:** BadgeMaxxer saves your Discord token and cookie in `session.json` in the BadgeMaxxer folder. On Windows they are encrypted for your Windows user. On Linux they go into the desktop keyring through the program `secret-tool`. Where neither is possible they are written as plain text into `session.json`, and only your user can read the file (mode 0600). BadgeMaxxer works the same in both cases.
 
 **Fix:**
 
@@ -427,90 +421,7 @@ Windows (rare): `Windows DPAPI failed, secrets are stored in plaintext.`, `could
 ! startup · session.json could not be read (<reason>), moved it to session.json.broken-<number> and started fresh.
 ```
 
-The file was damaged, for example by editing it by hand or a crash while it was written. BadgeMaxxer keeps the old file next to it and starts like the first time: log in with GitHub and enter your token and cookie again.
-
-## GitHub login, star and follow
-
-**You see** at the start:
-
-```text
-· BadgeMaxxer needs you to log in with GitHub, star https://github.com/ItzMeShadow999/BadgeMaxxer and follow https://github.com/ItzMeShadow999
-· Open https://github.com/login/device and enter the code <XXXX-XXXX>
-· waiting for you to approve in the browser...
-```
-
-and then one of these:
-
-```text
-✗ star · you have not starred ItzMeShadow999/BadgeMaxxer. Star it, then run BadgeMaxxer again.
-✗ follow · you are not following ItzMeShadow999. Follow https://github.com/ItzMeShadow999, then run BadgeMaxxer again.
-✗ github · login timed out, run BadgeMaxxer again
-✗ github · login was cancelled
-✗ github · could not start GitHub login (<reason>)
-✗ star · could not verify your star (<reason>). BadgeMaxxer needs this check to run.
-✗ star · GitHub rejected the login, run BadgeMaxxer again.
-✗ star · GitHub login is no longer valid, run BadgeMaxxer again to log in.
-```
-
-**Why:** BadgeMaxxer only runs for GitHub accounts that star the repository and follow its author. It checks both at every start. The login asks GitHub for no permissions, it only tells BadgeMaxxer which GitHub account you are.
-
-**Fix:**
-
-1. Open https://github.com/login/device on any device where you are logged in to GitHub, your phone works too. Type the code from the terminal. If you picked `Yes` at `Auto-type the code` and it did not work, see [GitHub code autofill](#github-code-autofill). Over SSH and in Termux the page does not open by itself, type the code by hand. Approve within 15 minutes, otherwise you get `login timed out`.
-2. Star: open https://github.com/ItzMeShadow999/BadgeMaxxer and click **Star** at the top right.
-3. Follow: open https://github.com/ItzMeShadow999 and click **Follow**.
-4. Use the same GitHub account for all three steps. Start BadgeMaxxer again. It shows `✓ star · verified, thanks for the star` and `✓ follow · verified, thanks for following ItzMeShadow999`.
-
-Other reasons in brackets:
-
-- `GitHub rate limit hit (HTTP 403), try again in a while`: wait about an hour.
-- `GitHub's certificate could not be verified ...`: see [CERTIFICATE_VERIFY_FAILED](#certificate_verify_failed).
-- `GitHub login is no longer valid` or `GitHub rejected the login`: the access was removed or ran out. Start BadgeMaxxer again, it asks you to log in again.
-- Logged in with the wrong GitHub account: on GitHub open Settings > Applications > Authorized OAuth Apps, revoke BadgeMaxxer there, then start BadgeMaxxer again and log in with the right account.
-
-## GitHub code autofill
-
-**You see** at the GitHub login, before your browser opens:
-
-```text
-Auto-type the code
-Yes (I am logged in to GitHub in my browser)
-No (I will paste it)
-```
-
-After you pick **Yes**, one of these:
-
-```text
-Hands off the mouse and keyboard while the code is entered (mouse into a screen corner aborts)
-✓ github · code entered, click Authorize in the browser if it asks
-! github · could not read the screen (<reason>)
-! github · could not find the GitHub buttons on screen, typing the code instead
-! github · code did not land, typing it again
-! github · could not type the code (<reason>), paste it from your clipboard
-! tag · the Detecting tag needs an X11 desktop (no DISPLAY found)
-! tag · the Detecting tag needs tkinter, install it with: sudo apt install python3-tk (Debian/Ubuntu), sudo dnf install python3-tkinter (Fedora) or sudo pacman -S tk (Arch)
-! tag · could not start the Detecting tag (<reason>)
-```
-
-**Why:** The autofill is optional. It uses `pyautogui` to move the mouse and type, and `pillow` to look for GitHub's green buttons on your screen. BadgeMaxxer installs both on first use. It only works when the GitHub page is in front, you are logged in to GitHub in that browser, and the buttons are visible. Another window on top of the page, a very small or very large browser zoom, or a locked or switched-off screen can hide them. On Linux, desktops without X11 may not let it read the screen or type. The small blue label next to the pointer (`Detecting`, `Autofilling`, `Click this`) needs PowerShell on Windows and an X11 desktop with `tkinter` on Linux. macOS draws none. BadgeMaxxer never clicks **Authorize** for you, it only moves the pointer onto that button.
-
-**Fix:**
-
-1. Take your hands off the mouse and keyboard until it says `code entered`. Moving the mouse into a screen corner stops it, you then paste the code yourself (it is in your clipboard).
-2. If the page opens slowly and the code lands too early, raise the wait. The default is 6 seconds, the lowest value is 2. Windows (PowerShell), stays set in that window:
-
-```powershell
-$env:BADGEMAXXER_AUTOFILL_DELAY = "12"
-```
-
-Linux and macOS:
-
-```sh
-BADGEMAXXER_AUTOFILL_DELAY=12 ~/BadgeMaxxer/.venv/bin/python ~/BadgeMaxxer/BadgeMaxxer.py
-```
-
-3. To never be asked, set `BADGEMAXXER_NO_AUTOFILL` to `1`, `true` or `yes` the same way. BadgeMaxxer then opens the page and you paste the code. You can also just pick **No** each time.
-4. For the Linux label only: install `tkinter` with the command in the message. The autofill works without the label.
+The file was damaged, for example by editing it by hand or a crash while it was written. BadgeMaxxer keeps the old file next to it and starts like the first time: enter your token and cookie again.
 
 ## Closing animation
 
@@ -666,13 +577,13 @@ Version 1.4.0 and newer show the stand-ins line without a hint. The cure is the 
 Windows (PowerShell):
 
 ```powershell
-irm https://github.com/ItzMeShadow999/BadgeMaxxer/releases/latest/download/install.ps1 | iex
+irm https://github.com/pawdazed/BadgeMaxxer/releases/latest/download/install.ps1 | iex
 ```
 
 Linux, macOS, Termux (Terminal):
 
 ```sh
-curl -fsSL https://github.com/ItzMeShadow999/BadgeMaxxer/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/pawdazed/BadgeMaxxer/releases/latest/download/install.sh | sh
 ```
 
 On a phone use the [short lines](#commands-break-on-a-phone). Game Time works on a phone too, with the Endpoint run, see [Stand-ins on a phone](#stand-ins-on-a-phone).
@@ -731,7 +642,7 @@ apt update
 apt install -y curl
 ```
 
-Then install BadgeMaxxer again with the [short lines](#commands-break-on-a-phone). This is a second, separate install: you log in with GitHub and enter your token and cookie once more. In BadgeMaxxer pick **Streaming** > **Start streaming**. When it offers Node.js and ffmpeg, pick `Yes, install automatically`.
+Then install BadgeMaxxer again with the [short lines](#commands-break-on-a-phone). This is a second, separate install: you enter your token and cookie once more. In BadgeMaxxer pick **Streaming** > **Start streaming**. When it offers Node.js and ffmpeg, pick `Yes, install automatically`.
 
 Every new Termux session starts outside Debian. Type `proot-distro login debian` first, see [Command not found in Termux](#command-not-found-in-termux).
 
@@ -1488,7 +1399,7 @@ Started by hand, the Watcher says `Missing dependency. Run: py -3 -m pip install
 4. Run the install command again. It installs the packages for the new Python and starts BadgeMaxxer. Your logins and settings stay.
 
    ```powershell
-   irm https://github.com/ItzMeShadow999/BadgeMaxxer/releases/latest/download/install.ps1 | iex
+   irm https://github.com/pawdazed/BadgeMaxxer/releases/latest/download/install.ps1 | iex
    ```
 
 5. From now on start BadgeMaxxer with `py -3`:

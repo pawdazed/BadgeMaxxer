@@ -418,9 +418,6 @@ class GameTime:
     def _run_locked(self) -> int:
         T = self.terminal
         bm = _main_module(self.app)
-        if not self.app._star_gate(quiet=True):
-            T.failure("star", "GitHub star/follow check failed. Run BadgeMaxxer.py once, log in with GitHub, then run this again.")
-            return EXIT_FAILED
         if not self._prepare_credentials(bm):
             return EXIT_FAILED
         if not self.app.catalog:

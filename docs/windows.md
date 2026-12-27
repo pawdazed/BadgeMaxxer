@@ -7,9 +7,6 @@ Menu and setting names are given in English. On Windows set to another language 
 ## Before you start
 
 - **Read this first:** BadgeMaxxer uses a Discord user token and sends generated activity, which breaks Discord's Terms of Service. Accounts that use it can be banned. Use a throwaway account, at your own risk.
-- You need a **GitHub account**. BadgeMaxxer only runs after you log in with GitHub, star the repository and follow its author. Do both now, then the first start goes through in one go:
-  - Star: https://github.com/ItzMeShadow999/BadgeMaxxer (button **Star** at the top)
-  - Follow: https://github.com/ItzMeShadow999 (button **Follow**)
 - You need the **Discord account** you want to level. BadgeMaxxer shows you how to copy its token on the first start.
 - For **Streaming**, someone has to watch the stream: a second Discord account (an "alt") for the [Watcher](#watcher), or a friend.
 - For **Game Time with Stand-ins**, the Discord desktop app must be installed on this PC. The Endpoint run needs no Discord app.
@@ -33,7 +30,7 @@ On Windows 11 you can also right-click the Start button and click **Terminal**. 
 2. Copy this line and paste it into PowerShell (Ctrl+V or a right click), then press Enter:
 
 ```powershell
-irm https://github.com/ItzMeShadow999/BadgeMaxxer/releases/latest/download/install.ps1 | iex
+irm https://github.com/pawdazed/BadgeMaxxer/releases/latest/download/install.ps1 | iex
 ```
 
 3. Wait. You should see lines like these (the version and the user name differ):
@@ -78,38 +75,6 @@ That is only a Store shortcut, not Python. The installer skips it and installs P
 Status lines start with the time. `✓` means done, `!` is a warning, `✗` is an error. On the first start it asks for everything once, in this order. Use ↑ and ↓ to move in a menu and Enter to pick.
 
 BadgeMaxxer may make the text smaller or larger (in Windows Terminal) or the window bigger (in the older PowerShell window) so that its banner fits. In Windows Terminal, Ctrl+0 sets the text size back.
-
-### GitHub login
-
-BadgeMaxxer shows:
-
-```text
-BadgeMaxxer needs you to log in with GitHub, star https://github.com/ItzMeShadow999/BadgeMaxxer and follow https://github.com/ItzMeShadow999
-Open https://github.com/login/device and enter the code ABCD-1234
-The page is opening in your browser and the code is in your clipboard, paste it there.
-waiting for you to approve in the browser...
-```
-
-1. Your browser opens the GitHub page. Log in to GitHub if it asks.
-2. Paste the code (Ctrl+V), click **Continue**, then **Authorize**.
-3. Back in BadgeMaxxer you should see:
-
-```text
-✓ star · verified, thanks for the star
-✓ follow · verified, thanks for following ItzMeShadow999
-```
-
-If you have not starred or followed yet, it stops with `✗ star · you have not starred ItzMeShadow999/BadgeMaxxer. Star it, then run BadgeMaxxer again.` or `✗ follow · you are not following ItzMeShadow999. Follow https://github.com/ItzMeShadow999, then run BadgeMaxxer again.` Star or follow, then [start BadgeMaxxer again](#start-badgemaxxer-again). The GitHub login is saved, later starts only show `checking your star...`.
-
-The login asks for no permissions on your GitHub account, it is only used to check the star and the follow. The code is valid for about 15 minutes, after that BadgeMaxxer says `login timed out, run BadgeMaxxer again`.
-
-BadgeMaxxer first asks `Auto-type the code` with two choices: `Yes (I am logged in to GitHub in my browser)` and `No (I will paste it)`. The question only appears where a browser can open, and you can turn it off, see [GitHub code autofill](troubleshooting.md#github-code-autofill). **No** is the way described in the steps above.
-
-With **Yes**, BadgeMaxxer opens the page, moves the mouse and types the code for you. It waits 6 seconds for the page first. Take your hands off the mouse and keyboard until it is done, and move the mouse into a screen corner to stop it. It looks at the screen for GitHub's green buttons, types the code and clicks **Continue**. You still click **Authorize** yourself: BadgeMaxxer only moves the pointer onto that button. When it is done you see `✓ github · code entered, click Authorize in the browser if it asks`. The first time, it installs two Python packages for this (`pyautogui` and `pillow`).
-
-If it cannot find the buttons it says `! github · could not find the GitHub buttons on screen, typing the code instead` and types the code without looking. If typing fails altogether it says `! github · could not type the code (<reason>), paste it from your clipboard`, and you paste the code as in the steps above. That message only appears when the typing itself fails. If `pyautogui` cannot be installed or loaded, BadgeMaxxer types nothing and you paste the code yourself.
-
-On Windows a small blue label follows the mouse pointer while this runs (`Detecting`, `Autofilling`, `Click this`). BadgeMaxxer draws it with a small hidden PowerShell window.
 
 ### Discord token
 
@@ -176,7 +141,7 @@ Esc or q goes back one menu. Ctrl+C in a menu quits BadgeMaxxer (`Execution halt
 
 Everything stays in `%USERPROFILE%\BadgeMaxxer`:
 
-- `session.json` holds the Discord token, the cookie, the analytics token, the GitHub login and the fingerprint. These are encrypted with Windows DPAPI, which ties them to your Windows user, and the file is locked to your user. Another Windows user or another PC cannot read them, so copying `session.json` to another PC does not take your login with it: you log in again there.
+- `session.json` holds the Discord token, the cookie, the analytics token and the fingerprint. These are encrypted with Windows DPAPI, which ties them to your Windows user, and the file is locked to your user. Another Windows user or another PC cannot read them, so copying `session.json` to another PC does not take your login with it: you log in again there.
 - `Watcher\watcher_session.json` holds the alt account's token for the Watcher, protected the same way.
 - When Streaming starts, BadgeMaxxer hands its token to the streamer through a short-lived file that the streamer deletes at once. Only if you start the streamer yourself does it save its token in `Streamer\streamertoken2.json` (plain text, locked to your user).
 
@@ -202,7 +167,7 @@ python "$env:USERPROFILE\BadgeMaxxer\BadgeMaxxer.py"
 
 Running the [install command](#install) again also starts BadgeMaxxer, and updates it on the way.
 
-Later starts skip the questions: you should see `checking your star...`, the two `✓` lines for star and follow, `✓ auth · User token loaded from state` and `✓ auth · Clearance cookie loaded from state`.
+Later starts skip the questions: you should see `✓ auth · User token loaded from state` and `✓ auth · Clearance cookie loaded from state`.
 
 ### Close BadgeMaxxer
 
@@ -219,7 +184,7 @@ Pick **Exit** in the main menu, or press Ctrl+C. When you pick **Exit** or press
 2. Run the install command again in PowerShell:
 
 ```powershell
-irm https://github.com/ItzMeShadow999/BadgeMaxxer/releases/latest/download/install.ps1 | iex
+irm https://github.com/pawdazed/BadgeMaxxer/releases/latest/download/install.ps1 | iex
 ```
 
 3. You should see `Python packages already installed: websockets, davey, truststore` (or a list of packages it installs), then `Starting BadgeMaxxer`.
@@ -235,7 +200,7 @@ $env:BADGEMAXXER_TAG = "v1.4.3"
 ```
 
 ```powershell
-irm https://github.com/ItzMeShadow999/BadgeMaxxer/releases/download/v1.4.3/install.ps1 | iex
+irm https://github.com/pawdazed/BadgeMaxxer/releases/download/v1.4.3/install.ps1 | iex
 ```
 
 The setting stays until you close this PowerShell window. To go back to the newest version in the same window:
@@ -434,7 +399,7 @@ Remove-Item -Recurse -Force "$env:USERPROFILE\BadgeMaxxer"
 4. Optional: remove the Python packages BadgeMaxxer installed:
 
 ```powershell
-py -3 -m pip uninstall -y websockets davey truststore pillow pyautogui
+py -3 -m pip uninstall -y websockets davey truststore
 ```
 
 5. Optional: remove programs that were installed for BadgeMaxxer, only if nothing else on the PC needs them. Python only if the installer installed it (`installing it with winget`):
@@ -451,7 +416,6 @@ winget uninstall --id Gyan.FFmpeg
 winget uninstall --id Python.Python.3.12
 ```
 
-6. Optional: revoke the GitHub login under GitHub Settings > Applications > Authorized OAuth Apps.
 7. Optional: leave the BadgeMaxxer help server in Discord. The Discord token you pasted keeps working until Discord resets it, for example when you log out of that browser session or change the password.
 
 ## Problems
@@ -508,13 +472,7 @@ Usually the internet connection, or Python 3.9 or 3.10, for which `davey` has no
 
 ### CERTIFICATE_VERIFY_FAILED
 
-BadgeMaxxer stops at the GitHub login or the star check with:
-
-```text
-✗ star · could not verify your star (GitHub's certificate could not be verified. Open https://github.com once in your browser, turn off HTTPS scanning in your antivirus or disconnect a VPN, then try again). BadgeMaxxer needs this check to run.
-```
-
-or a Discord request fails with `[SSL: CERTIFICATE_VERIFY_FAILED]`. Windows has not downloaded a root certificate yet, or an antivirus or VPN replaces the certificates. Try these in order:
+A Discord request fails with `[SSL: CERTIFICATE_VERIFY_FAILED]`. Windows has not downloaded a root certificate yet, or an antivirus or VPN replaces the certificates. Try these in order:
 
 1. Open https://github.com and https://discord.com once in Edge or Chrome, then start BadgeMaxxer again.
 2. Run the [install command](#install) again. With Python 3.10 or newer it installs `truststore` if it is missing, which makes Python check certificates the way Windows and your browser do.
