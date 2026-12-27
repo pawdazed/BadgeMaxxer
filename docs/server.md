@@ -83,7 +83,6 @@ The network check failed
   Enter on an account turns it on or off, `Add another account` logs in one more account and saves it in the folder, `Done` goes on. At least one account has to be on. The accounts the server already uses are preselected.
 - **Discord login.** For a new account it asks how to log in: `Paste a token (recommended)` or `Email and password`. For the token it shows how to copy it, same as in the [First start](linux.md#discord-token). In a terminal you paste with Ctrl+Shift+V or Ctrl+V. With email and password, Discord may want a captcha. A server has no browser to show it, so BadgeMaxxer says so and asks for the token instead. The cookie is fetched automatically.
 - **Account check**, for each account you picked. It asks Discord who the token belongs to and prints `logged in as @name (123456789012345678)`. If Discord rejects the token it asks again, up to three times.
-- The BadgeMaxxer help server is joined if the account is not in it yet. If that does not work, it moves on.
 
 There is no desktop keyring on a server, so the login is stored in the BadgeMaxxer folder with mode 0600. The setup says so. See [Keyring](linux.md#keyring).
 

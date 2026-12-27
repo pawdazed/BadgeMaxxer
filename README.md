@@ -32,9 +32,9 @@
 
 ---
 
-> **Fork note.** This is a fork of [ItzMeShadow999/BadgeMaxxer](https://github.com/ItzMeShadow999/BadgeMaxxer) (MIT) without the GitHub login, star and follow requirement. Your Discord token is still needed.
+> **Fork note.** This is a fork of [ItzMeShadow999/BadgeMaxxer](https://github.com/ItzMeShadow999/BadgeMaxxer) (MIT) without the GitHub login, star and follow requirement, the automatic help server join, and the ads on your alt's profile, your activity status and the stream card. Your Discord token is still needed.
 >
-> Install it from source. The one-line installers below only work once this fork has a release of its own:
+> Install it from source. The one-line installers and the server updater below only work once this fork has a release of its own:
 >
 > ```sh
 > git clone https://github.com/pawdazed/BadgeMaxxer
@@ -158,7 +158,7 @@ Close BadgeMaxxer, the Watcher and the streamer, then run the install command ag
 - **Game Variety**: the whole detectable catalog, short sessions. Defaults to all titles for 1h each, titles not sent before go first.
 - **Streaming**: real Go Live run by `Streamer/Streamer.js` (Node.js) in its own window. The stream shows a BadgeMaxxer card, or `Streamer/assets/video.mp4` with the card on top if you put a video there. The Streaming menu shows your Streaming tier and keeps the stream settings for the account: stream for a set time (to the next tier, until you stop it, or a number of minutes), or in rounds of hours on and a break (three fixed ones, or your own). The default is 10 hours on, 30 min break. The voice channel is Auto unless you enter a channel ID or link there or pick one of your servers. Start streaming opens the streamer with them. For a set time it first asks how long, the streamer itself asks nothing.
 - **Level up all**: asks for Game Variety and Streaming up front, then runs them in order. Streaming goes to the next tier with the break and the voice channel from the Streaming menu. Game Time is not part of it, run it from its own menu.
-- **Start Watcher**: opens the Watcher on a second account (an alt). It joins your stream's voice channel and watches the stream, so the hours count. While it watches, the alt shows the BadgeMaxxer bio and status, its own come back when the Watcher stops ([details](docs/streaming.md#the-alts-bio-and-status)).
+- **Start Watcher**: opens the Watcher on a second account (an alt). It joins your stream's voice channel and watches the stream, so the hours count.
 - **Inspect Discord Profile & Badges**: lists the badges on your profile and your progress on the level badges.
 - **Tray icon (Linux desktops)**: while the main menu runs, an icon shows the account, whether its streamer runs and your badge progress, with **Stop stream** and **Quit BadgeMaxxer** in its menu. Set `BADGEMAXXER_NO_TRAY=1` to turn it off ([details](docs/linux.md#tray-icon)).
 - **Server mode (Linux)**: the streamer runs 24/7 on a server or VPS, see [Server mode](#server-mode-linux).
@@ -242,7 +242,7 @@ For stream time to count:
 1. A second account or a friend must sit in the voice channel. Streaming alone in an empty channel is not counted. **Start Watcher** does this with your alt account. The alt must be in the server the stream runs in.
 2. **Use data to improve Discord** and **Use data to personalize my Discord experience** must be on (User Settings > Data & Privacy). The streamer window tells you when one is off.
 
-With **Auto** the streamer picks a voice channel in the BadgeMaxxer server, if the account is already in it. Watchers already sit there in a channel in Rotterdam and one in the US. It takes the channel nearer to you, or the other one when the nearer one is much fuller. It shows its pick in its `auto join:` line. It never joins a server for you. To use another channel, set it in the Streaming menu.
+With **Auto** the streamer picks a voice channel in the BadgeMaxxer server, if the account is already in it. This fork does not join it for you: join that server yourself, or set your own channel. Watchers already sit there in a channel in Rotterdam and one in the US. It takes the channel nearer to you, or the other one when the nearer one is much fuller. It shows its pick in its `auto join:` line. It never joins a server for you. To use another channel, set it in the Streaming menu.
 
 Where the streamer and the Watcher open:
 
@@ -347,9 +347,6 @@ Created while it runs:
 | `lib/badgemaxxer_stub_<hash>.exe` | Windows only: the small stand-in program that Stand-ins builds on first use with .NET's `csc.exe` |
 | `Watcher/watcher_session.json` | Alt account token for the Watcher (created on first Watcher run) |
 | `Watcher/watcher_debug.log` | The Watcher's debug log, without tokens |
-| `Watcher/watcher_support.json` | Remembers every alt account the Watcher already tried to join the help server with. Delete it to try again |
-| `Watcher/Alt-BiSa-<id>.json.bak` | The alt's own bio and status while the Watcher shows the BadgeMaxxer ones, one file per alt. Deleted once they are back |
-| `Watcher/Restore-profile.py` | Puts a saved bio and status back by hand after a crash. Deletes itself when no backup is left |
 | `Streamer/node_modules/`, `Streamer/package-lock.json` | The streamer's npm packages, installed on the first Streaming start |
 | `Streamer/streamertoken_handoff.json` | BadgeMaxxer's token for the streamer, for two minutes at most (see Notes) |
 | `Streamer/streamertoken2.json` | Account token for the streamer, only when the streamer asked for it (see Notes) |
@@ -364,7 +361,7 @@ Everything in this table is in `.gitignore`. Some of these files hold tokens: ne
 - `session.json` and `Watcher/watcher_session.json` keep the Discord tokens, cookie, analytics token and fingerprint encrypted with Windows DPAPI (tied to your Windows user) or in the Linux desktop keyring (needs `secret-tool` from libsecret). On Windows the files are also locked to your user with an ACL. Without `secret-tool` on Linux, and always on macOS and Android, they are stored in plaintext with mode 0600 and a warning. Old plaintext files are migrated on the next start. This does not stop a program already running as you from asking for the secrets.
 - `Streamer/streamertoken2.json` holds the streamer's token in plaintext (mode 0600 on Linux and macOS, locked to your user on Windows). Streaming from BadgeMaxxer normally does not create it: BadgeMaxxer leaves its token in `Streamer/streamertoken_handoff.json`, which `Streamer.js` reads and deletes on start (BadgeMaxxer removes it after two minutes, or when it exits, if the streamer never started). If that hand-off is missing or its token is rejected, or you run the printed command yourself, the streamer asks for the token and saves it there.
 - While BadgeMaxxer runs, the Discord desktop app on the same computer shows what it is doing in your Discord status (Rich Presence), but only when that app is logged into the same account as BadgeMaxxer. Otherwise BadgeMaxxer leaves your status alone.
-- On every start BadgeMaxxer checks your server list and joins the BadgeMaxxer help server if the account is not in it, the Watcher tries it once per account. Discord may want a captcha, which opens in your browser. Where no browser can open (SSH, Termux, proot-distro), they print the invite to join by hand and go on. BadgeMaxxer, the Watcher and the streamer fetch current Discord client properties from `cordapi.dolfi.es`.
+- This fork never joins a server for you. BadgeMaxxer, the Watcher and the streamer fetch current Discord client properties from `cordapi.dolfi.es`.
 - `CERTIFICATE_VERIFY_FAILED` on Windows: open https://github.com once in your browser so Windows downloads the missing root certificate, run the installer again to get `truststore`, or turn off HTTPS scanning in your antivirus.
 - If the stream keeps restarting or the streamer stops with "the stream failed within a minute 5 times in a row", check the `[ffmpeg]` lines and run `ffmpeg -version`: a development build (version `N-...`) is the usual cause, install a release build.
 - `FFMPEG_PATH` points BadgeMaxxer and the streamer to an ffmpeg that is not on PATH, BadgeMaxxer passes it on to the streamer window. If it points to something that does not run, Streaming stops with `FFMPEG_PATH points to <value>, which was not found or does not run. Fix or remove FFMPEG_PATH and run BadgeMaxxer again`.

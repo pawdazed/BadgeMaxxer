@@ -99,11 +99,8 @@ DATABASE_STORAGE_PATH = WORKSPACE_DIR / "data" / "games.json"
 
 REST_IDENTITY_URL = "https://discord.com/api/v9/users/@me?with_analytics_token=true"
 DISCORD_USERS_API = "https://discord.com/api/v9/users"
-DISCORD_INVITES_API = "https://discord.com/api/v9/invites"
 DISCORD_GUILDS_API = "https://discord.com/api/v9/guilds"
-SUPPORT_INVITE_CODE = "GB5uSAKRq9"
 SUPPORT_GUILD_ID = "1573044682051551262"
-SUPPORT_INVITE_URL = f"https://discord.gg/{SUPPORT_INVITE_CODE}"
 TELEMETRY_INGEST_URL = "https://discord.com/api/v9/science"
 UPSTREAM_METRICS_URL = "https://cordapi.dolfi.es/api/v2/properties/windows"
 DISCORD_CATALOG_URL = "https://cdn.discordapp.com/detectables/games.json"
@@ -2181,115 +2178,6 @@ def discord_login(email: str, password: str, props_b64: str, cookie: str, termin
     return val
 
 
-def in_support_server(state: AccountSessionState, super_props: str) -> bool | None:
-    query = "limit=200"
-    for _ in range(5):
-        request = urllib.request.Request(
-            f"{DISCORD_USERS_API}/@me/guilds?{query}",
-            headers={
-                "authorization": state.token,
-                "user-agent": USER_AGENT_IDENTIFIER,
-                "x-super-properties": super_props,
-                "x-discord-locale": CLIENT_LOCALE,
-            },
-        )
-        try:
-            with urllib.request.urlopen(request, timeout=15) as resp:
-                ids = [str(guild["id"]) for guild in json.loads(resp.read().decode("utf-8"))]
-            if SUPPORT_GUILD_ID in ids:
-                return True
-            if len(ids) < 200:
-                return False
-            query = f"limit=200&after={max(ids, key=int)}"
-        except Exception:
-            return None
-    return None
-
-
-def join_support_server(state: AccountSessionState, super_props: str, terminal) -> None:
-    member = in_support_server(state, super_props)
-    if member is None:
-        terminal.log(f"{terminal.COLOR_MUTED}Help server check skipped, your server list did not load.{terminal.COLOR_RESET}")
-        return
-    if member:
-        return
-    terminal.log(f"Joining the BadgeMaxxer help server ({SUPPORT_INVITE_URL}) ...")
-
-    def attempt(captcha_key: str = "", rqtoken: str = "") -> tuple[int, dict]:
-        headers = {
-            "authorization": state.token,
-            "content-type": "application/json",
-            "origin": "https://discord.com",
-            "referer": f"https://discord.com/invite/{SUPPORT_INVITE_CODE}",
-            "user-agent": USER_AGENT_IDENTIFIER,
-            "x-super-properties": super_props,
-            "x-context-properties": base64.b64encode(
-                json.dumps({"location": "Join Guild", "location_guild_id": None,
-                            "location_channel_id": None, "location_channel_type": None},
-                           separators=(",", ":")).encode("utf-8")).decode("ascii"),
-            "x-discord-locale": "en-US",
-            "x-discord-timezone": "UTC",
-            "accept-language": "en-US,en;q=0.9",
-            **({"cookie": state.cookie} if state.cookie else {}),
-        }
-        if captcha_key:
-            headers["x-captcha-key"] = captcha_key
-        if rqtoken:
-            headers["x-captcha-rqtoken"] = rqtoken
-        request = urllib.request.Request(
-            f"{DISCORD_INVITES_API}/{SUPPORT_INVITE_CODE}",
-            data=b"{}", method="POST", headers=headers,
-        )
-        status, body = 0, {}
-        try:
-            with urllib.request.urlopen(request, timeout=15) as resp:
-                status = resp.status
-        except urllib.error.HTTPError as exc:
-            status = exc.code
-            try:
-                body = json.loads(exc.read().decode("utf-8"))
-            except Exception:
-                pass
-        except Exception as exc:
-            terminal.warning("support", f"could not reach Discord ({exc}), will try again next start")
-            return -1, {}
-        return status, body if isinstance(body, dict) else {}
-
-    status, body = attempt()
-    if status == -1:
-        return
-    if "captcha_key" in body and body.get("captcha_sitekey"):
-        if str(body.get("captcha_service") or "hcaptcha") != "hcaptcha":
-            terminal.warning("support", f"unsupported captcha type, join manually: {SUPPORT_INVITE_URL}")
-            return
-        if not can_open_browser():
-            terminal.warning("support", f"Discord wants a captcha and no browser can open here, join manually: {SUPPORT_INVITE_URL}")
-            return
-        terminal.log("Discord wants a captcha, opening only the captcha ...")
-        token = solve_captcha_locally(str(body["captcha_sitekey"]), str(body.get("captcha_rqdata") or ""), terminal)
-        if not token:
-            terminal.warning("support", "captcha not solved in time, will try again next start")
-            return
-        status, body = attempt(token, str(body.get("captcha_rqtoken") or ""))
-        if status == -1:
-            return
-
-    detail = ""
-    if body:
-        detail = str(body.get("message") or body.get("captcha_key") or body)[:160]
-    if status == 200:
-        terminal.success("support", "Joined the BadgeMaxxer help server")
-    elif status in (401, 429):
-        terminal.warning("support", f"join skipped (HTTP {status}), will try again next start")
-    elif "captcha_key" in body:
-        terminal.warning("support", f"captcha rejected by Discord, join manually: {SUPPORT_INVITE_URL}")
-    elif status == 403:
-        terminal.warning("support", f"blocked (HTTP {status}) {detail}, check your cookie in '{CREDENTIALS_PATH}', will try again next start. Manual: {SUPPORT_INVITE_URL}")
-    else:
-        terminal.warning("support", f"could not join (HTTP {status}) {detail}, join manually: {SUPPORT_INVITE_URL}")
-
-
-@dataclass(frozen=True)
 class RuntimeClientContext:
     heartbeat_session_id: str
     launch_signature_id: str
@@ -2790,9 +2678,7 @@ class DiscordPresence:
             self.close()
         if not self.app_id or time.monotonic() < self.retry_at:
             return
-        activity = {"details": details, "state": "BadgeMaxxer", "timestamps": {"start": self.start},
-                    "buttons": [{"label": "Download", "url": "https://github.com/ItzMeShadow999/BadgeMaxxer"},
-                                {"label": "Join Server", "url": "https://discord.gg/6mvHyxbPvk"}]}
+        activity = {"details": details, "state": "BadgeMaxxer", "timestamps": {"start": self.start}}
         if small_image:
             activity["assets"] = {"small_image": small_image, "small_text": small_text}
         with self.lock:
@@ -2992,7 +2878,6 @@ class ApplicationController:
             self._pause("continue")
         else:
             T.success("auth", "Ingestion pipeline initialized")
-            join_support_server(self.state, self.runtime_context.encoded_properties, T)
         self._refresh_account_name()
 
     def _account_props(self) -> str:

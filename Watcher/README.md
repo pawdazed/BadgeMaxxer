@@ -28,10 +28,8 @@ The alt account token is read from `DISCORD_ALT_TOKEN`, else `watcher_session.js
 
 It waits for the stream to go live and watches again when the stream restarts. If it cannot find the streaming account in a voice channel within 15 seconds, it asks for the server ID and voice channel ID (Enter keeps waiting). Stop it with Ctrl+C. On Linux and macOS closing the window does the same.
 
-While it watches, the alt shows the BadgeMaxxer bio and a custom status that switches between `Watching <name>'s Stream` and the BadgeMaxxer line after 30, 50 or 60 minutes. The alt's own bio and status are saved to `Alt-BiSa-<account id>.json.bak` first (one file per alt) and put back when the watch ends or the Watcher stops. If a run is killed before that, run `Restore-profile.py`, which the Watcher writes next to itself while the profile is changed. Details: [The alt's bio and status](../docs/streaming.md#the-alts-bio-and-status).
+`watcher_session.json` and `watcher_debug.log` are listed in `.gitignore`, do not commit them.
 
-`watcher_session.json`, `watcher_debug.log`, `watcher_support.json`, `Alt-BiSa-*.json.bak` and `Restore-profile.py` are listed in `.gitignore`, do not commit them.
+The Watcher fetches current Discord client properties from `cordapi.dolfi.es`.
 
-On its first start for an account the Watcher tries to join the BadgeMaxxer help server (a captcha may open in the browser) and remembers the try in `watcher_support.json`, delete that file to try again. Where no browser can open, it prints the invite to join by hand and tries again on the next start. It fetches current Discord client properties from `cordapi.dolfi.es`.
-
-Problems: [Watcher could not install davey](../docs/troubleshooting.md#watcher-could-not-install-davey), [Watcher cannot find the stream](../docs/troubleshooting.md#watcher-cannot-find-the-stream), [The alt still shows the BadgeMaxxer bio](../docs/troubleshooting.md#the-alt-still-shows-the-badgemaxxer-bio).
+Problems: [Watcher could not install davey](../docs/troubleshooting.md#watcher-could-not-install-davey), [Watcher cannot find the stream](../docs/troubleshooting.md#watcher-cannot-find-the-stream).

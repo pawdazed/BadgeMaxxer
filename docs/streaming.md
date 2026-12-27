@@ -441,12 +441,8 @@ It watches the account BadgeMaxxer is logged in with. It also finds a Go Live yo
    [14:05:11] Attempt 1/8: joining voice channel (muted).
    [14:05:16] Requesting to watch the stream.
    ...
-   [14:05:19] NOTE: the bio and status are temporary. They go back to normal when the watcher stops.
-   [14:05:19] NOTE: if they do not (crash, closed window), run Restore-profile.py: .venv/bin/python Watcher/Restore-profile.py
    [14:05:19] Watching the stream. Press Ctrl+C to stop.
    ```
-
-   Where the `...` is, a `Profile` block shows what it changed on the alt, see [The alt's bio and status](#the-alts-bio-and-status).
 
 6. Leave the Watcher window open.
 
@@ -481,41 +477,13 @@ The usual cause: the alt is not in the server the stream runs in. Join the alt t
 
 While the Watcher runs, a second **Start Watcher** says `The watcher is already running in another window.` Stop the first one, then start it again.
 
-### The help server and captchas
-
-The first time an alt starts the Watcher, the Watcher joins the BadgeMaxxer help server with it: `Joining the BadgeMaxxer help server (discord.gg/<invite>) ...`. Discord may want a captcha for that:
-
-- **With a browser on this device**: `Discord wants a captcha, opening only the captcha ...`, then
-
-  ```
-  Captcha page: http://127.0.0.1:<port>/ (opened in your browser, waiting up to 90s, then the watcher continues)
-  ```
-
-  Solve the captcha in the browser tab. If you do not solve it within 90 seconds, it says `Captcha not solved in time, will try the help server join again next start.` and goes on.
-- **No browser** (SSH, Termux, proot-distro Debian, no desktop): it says `Discord wants a captcha and no browser can open here, join manually: discord.gg/<invite>`, goes on at once and tries again at the next start.
-
-Watching works either way. Once the join is done, or failed for good, `Watcher/watcher_support.json` remembers it for each alt. Delete that file to try the join again.
-
-### The alt's bio and status
-
-While the Watcher watches, it changes the alt's Discord profile:
-
-- **Bio:** the BadgeMaxxer bio with a link to the repo and the help server.
-- **Custom status:** `Watching <name>'s Stream` with an eyes emoji, `<name>` is the username of the account that streams. After 30, 50 or 60 minutes, picked at random each time, it switches to `Use BadgeMaxxer for Streaming / Game time badge` with a star and back.
-
-Before it changes anything it saves the alt's own bio and status to `Watcher/Alt-BiSa-<alt account ID>.json.bak`, one file per alt. A bio or status the alt does not have is not saved, it is just cleared afterwards. It also writes `Watcher/Restore-profile.py`.
-
-It puts the saved bio and status back and deletes the backup each time a watch ends: when the stream ends, at a break, when the connection drops, at the 9.5-hour renewal, and when you stop the Watcher with Ctrl+C (on Linux and macOS also when you close its window). It says `Previous status and bio restored.` (or `Status and bio cleared.` when the alt had none) and sets the BadgeMaxxer ones again when it watches the next time.
-
-If the alt still shows the BadgeMaxxer bio or status after the Watcher stopped, see [The alt still shows the BadgeMaxxer bio](troubleshooting.md#the-alt-still-shows-the-badgemaxxer-bio).
-
 ### Stop the Watcher
 
 1. Click into the Watcher window and press Ctrl+C.
-2. It puts the alt's bio and status back, leaves the stream and the voice channel and says `Stopped.`
+2. It leaves the stream and the voice channel and says `Stopped.`
 3. At `Press Enter to exit...` press Enter.
 
-On Linux and macOS, closing the Watcher window does the same. On Windows use Ctrl+C: closing the window ends the Watcher without leaving the voice channel cleanly and without putting the alt's bio and status back.
+On Linux and macOS, closing the Watcher window does the same. On Windows use Ctrl+C: closing the window ends the Watcher without leaving the voice channel cleanly.
 
 The Watcher does not stop when the stream ends, it waits for the next one. Stop it when you are done.
 
@@ -690,9 +658,6 @@ All in the BadgeMaxxer folder (`%USERPROFILE%\BadgeMaxxer` on Windows, `~/BadgeM
 | `Streamer/assets/video.mp4` | Optional, you add it yourself. The stream then loops this video with the BadgeMaxxer card on top | Yes |
 | `Watcher/watcher_session.json` | The alt token. On Windows encrypted for your Windows user, on Linux with `secret-tool` in the desktop keyring, otherwise plain text that only your user can read | Yes. The Watcher asks again (same as `--reset-token`) |
 | `Watcher/watcher_debug.log` | The Watcher's log, tokens removed. Starts new at every Watcher start | Yes |
-| `Watcher/watcher_support.json` | Remembers every alt the Watcher tried the help server join with | Yes. The Watcher tries the join again |
-| `Watcher/Alt-BiSa-<alt account ID>.json.bak` | The alt's own bio and status while the Watcher shows the BadgeMaxxer ones, one file per alt. Deleted once they are back | No. Without it the alt's own bio and status are lost. Put them back first (see [Troubleshooting](troubleshooting.md#the-alt-still-shows-the-badgemaxxer-bio)) |
-| `Watcher/Restore-profile.py` | Puts a saved bio and status back by hand. Deletes itself when no backup is left | Yes, when no `Alt-BiSa-*.json.bak` is left. The Watcher writes it again when it needs it |
 
 Your streaming settings (mode, break, voice channel, debug log) are saved in `session.json` next to `BadgeMaxxer.py`. Do not delete that file, it holds your login.
 

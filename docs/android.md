@@ -115,7 +115,6 @@ In the menu **Cookie** pick **Auto fetch cookies**. It shows `✓ cookie · Base
 
 - `loading detectable games catalog...`, then `✓ catalog · <number> verified titles loaded`.
 - `✓ auth · Ingestion pipeline initialized`.
-- If the account is not in the BadgeMaxxer help server, it joins it. When Discord wants a captcha, BadgeMaxxer cannot show it on a phone and says `Discord wants a captcha and no browser can open here, join manually:` followed by a discord.gg link. It goes on at once. Open the link in the Discord app if you want to join, or ignore it, it tries again on the next start.
 - Then the main menu opens.
 
 ### Where your logins are saved
@@ -471,8 +470,6 @@ Inside Debian and tmux, with the stream running:
 5. It finds the stream by itself. If it does not within 15 seconds, it says so: press Enter to keep waiting, or type the server ID and the voice channel ID.
 
 To stop the Watcher, press CTRL, then c in its window. A second **Start Watcher** while one runs says `The watcher is already running in another window.`
-
-The Watcher also tries to put the alt into the help server. Without a browser it says `Discord wants a captcha and no browser can open here, join manually:` and a discord.gg link. Open that link in the Discord app with the alt if the alt should join.
 
 ### Watcher without tmux
 

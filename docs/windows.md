@@ -113,7 +113,6 @@ If Discord blocks requests later (HTTP 403), use **Manage Accounts** > **Refresh
 1. `loading detectable games catalog...` (a download the first time), then `✓ catalog · <number> verified titles loaded`.
 2. `! fingerprint · Executable fingerprint not set (optional for hours, recommended for variety).` This shows on Windows at every start until you set one. It is optional. The menu entry **Manage Accounts** > **Configure Executable Fingerprint** asks for the path of a game's `.exe` or the process ID (PID) of a running game.
 3. `synchronizing analytics credentials...`, then `✓ auth · Ingestion pipeline initialized`.
-4. BadgeMaxxer checks whether the account is in the BadgeMaxxer help server and joins it if not. This happens at every start. If Discord wants a captcha, a small captcha page opens in your browser and BadgeMaxxer waits up to 240 seconds.
 5. The main menu **Select what badge to level** opens.
 
 If Discord rejects the token here (`Discord rejected the account token (HTTP 401) ...`), a menu **Token rejected** offers `Enter a new token now` or `Skip`.
@@ -149,7 +148,7 @@ Never share or upload these files. If DPAPI fails, BadgeMaxxer warns `Windows DP
 
 ### Discord status
 
-While BadgeMaxxer runs, your Discord profile can show a BadgeMaxxer status (what it is doing, with **Download** and **Join Server** buttons). It only shows when the Discord desktop app on this PC is logged in to the **same account** as BadgeMaxxer. If the app runs another account, BadgeMaxxer leaves that account's status alone and tries again later, at most once a minute. There is no setting to turn it off. It ends when you close BadgeMaxxer, and it pauses while Game Time Stand-ins run.
+While BadgeMaxxer runs, your Discord profile can show a BadgeMaxxer status (what it is doing). It only shows when the Discord desktop app on this PC is logged in to the **same account** as BadgeMaxxer. If the app runs another account, BadgeMaxxer leaves that account's status alone and tries again later, at most once a minute. There is no setting to turn it off. It ends when you close BadgeMaxxer, and it pauses while Game Time Stand-ins run.
 
 ## Start BadgeMaxxer again
 
@@ -366,7 +365,6 @@ The fix is the same, with the 64-bit x86 (x64) Python, see [Watcher needs Python
 3. If they are missing, BadgeMaxxer installs `websockets` and `davey` 0.2.0 or newer into its Python (`✓ watcher · installed davey`).
 4. A new window opens. BadgeMaxxer shows `✓ watcher · opened in a new window, it asks for an ALT account token there once, the alt is the one that watches (hidden, saved to Watcher/watcher_session.json)`.
 5. In the Watcher window, paste the **alt's** token at `Alt account token:` (Ctrl+V or a right click, you see `*`) and press Enter. Not the token of the streaming account.
-6. If the alt is not in the BadgeMaxxer help server yet, the Watcher joins it (`Joined the BadgeMaxxer help server.`). If Discord wants a captcha, a captcha page opens in your browser and the Watcher waits up to 90 seconds, then goes on.
 7. You should see `Logged in as <alt> (...)`, then `Watching the stream. Press Ctrl+C to stop.`
 
 To stop the Watcher press Ctrl+C, wait for `Stopped.`, then press Enter. Closing the window with the X on Windows ends it without leaving the voice channel properly.
@@ -416,7 +414,7 @@ winget uninstall --id Gyan.FFmpeg
 winget uninstall --id Python.Python.3.12
 ```
 
-7. Optional: leave the BadgeMaxxer help server in Discord. The Discord token you pasted keeps working until Discord resets it, for example when you log out of that browser session or change the password.
+7. The Discord token you pasted keeps working until Discord resets it, for example when you log out of that browser session or change the password.
 
 ## Problems
 

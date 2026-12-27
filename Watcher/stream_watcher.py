@@ -36,143 +36,29 @@ from watcher_common import (
     LOGGED_EVENTS,
     MAX_SESSION_SECONDS,
     ORIGIN,
-    PROMO_EMOJI,
-    PROMO_STATUS,
-    ROTATE_MINUTES,
     STABLE_SECONDS,
     STEP_TIMEOUT,
     STREAM_JOIN_DELAY,
     TEARDOWN_PAUSE,
     VOICE_CLOSE_CODES,
-    WATCH_EMOJI,
-    apply_ad_profile,
     ask_digits,
     async_input,
-    baks_left,
     close_code,
     davey,
     env_token,
     exit_pause,
     forget_token,
     get_token,
-    join_support_server,
     load_client_properties,
     log,
     header,
     log_change,
-    restore_profile,
-    section,
-    set_status,
     token_user_id,
     wait_all,
     wait_any,
     websockets,
 )
 from watcher_voice import VoiceLink
-
-RESTORE_SCRIPT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Restore-profile.py")
-RESTORE_SCRIPT = r'''#!/usr/bin/env python3
-"""
-Restore-profile.py (written by stream_watcher.py)
-
-Puts the alt account's status and bio back from Alt-BiSa-<account id>.json.bak, by hand. Use it
-when the watcher was killed (power loss, closed window on Windows, crash) and the
-BadgeMaxxer ad bio or the watching status is still showing on the alt.
-
-Run it from this folder (next to watcher_common.py) with the same Python as the
-watcher, and stop the watcher first or it will set the ad profile again:
-  .venv/bin/python Watcher/Restore-profile.py      (Linux, macOS, Android)
-  py -3 Restore-profile.py                         (Windows)
-
-Token: the same alt token the watcher uses (DISCORD_ALT_TOKEN, else
-watcher_session.json, else a prompt). A backup saved for another account is never
-applied. With no backup for that account it only clears the status and bio if you
-answer y, because there is nothing to put back (the alt had none).
-
-After a successful restore this file deletes itself, unless another alt still has
-a backup. The watcher writes a fresh one the next time it changes the profile.
-"""
-
-import json
-import os
-
-from watcher_common import (
-    bak_path,
-    baks_left,
-    exit_pause,
-    get_token,
-    load_client_properties,
-    restore_profile,
-    token_user_id,
-)
-
-
-def main():
-    token = get_token()
-    uid = token_user_id(token)
-    if not uid:
-        raise SystemExit("Could not read the account ID from that token.")
-    name = os.path.basename(bak_path(uid))
-    try:
-        with open(bak_path(uid), encoding="utf-8") as fh:
-            saved = json.load(fh)
-    except OSError:
-        saved = None
-    except ValueError:
-        raise SystemExit(f"{name} is not valid JSON, not touching the profile.")
-    if saved is not None and (not isinstance(saved, dict) or saved.get("user_id") != uid):
-        raise SystemExit(f"{name} belongs to another account, not touching the profile.")
-    if saved is None:
-        print(f"No {name} found for this account.")
-        if input("Clear this account's status and bio instead? [y/N] ").strip().lower() != "y":
-            print("Nothing changed.")
-            return
-    props, _ = load_client_properties()
-    if not restore_profile(token, props, uid):
-        raise SystemExit("Not restored, run it again later.")
-    if baks_left():
-        print("Another alt still has a backup, Restore-profile.py stays for it.")
-        return
-    try:
-        os.remove(os.path.abspath(__file__))
-    except OSError:
-        pass
-    print("Restore-profile.py deleted itself.")
-
-
-if __name__ == "__main__":
-    try:
-        main()
-    except SystemExit as exc:
-        if exc.code not in (None, 0):
-            print(exc.code)
-    except (KeyboardInterrupt, EOFError):
-        print("Stopped.")
-    exit_pause()
-'''
-
-
-def restore_hint():
-    if os.name == "nt":
-        return "py -3 Restore-profile.py"
-    return ".venv/bin/python Watcher/Restore-profile.py"
-
-
-def write_restore_script():
-    try:
-        with open(RESTORE_SCRIPT_PATH, "w", encoding="utf-8") as fh:
-            fh.write(RESTORE_SCRIPT)
-    except OSError as exc:
-        log(f"Could not write Restore-profile.py ({exc}).")
-
-
-def remove_restore_script():
-    if baks_left():
-        return
-    try:
-        os.remove(RESTORE_SCRIPT_PATH)
-    except OSError:
-        pass
 
 
 class StreamWatcher:
@@ -205,9 +91,7 @@ class StreamWatcher:
         self.voice_session_id = None
 
         self.properties = None
-        self.status_applied = False
         self.acct = {}
-        self.rotator = None
         self.main_idx = 0
         self.stream_idx = 0
         self.history = []
@@ -253,64 +137,6 @@ class StreamWatcher:
             task = getattr(link, "task", None)
             if task is not None and not task.done():
                 task.cancel()
-
-
-    async def rotate_status(self, name, announced=None):
-        """Switch the status between the watching line and the promo line at random 30/50/60 min gaps."""
-        loop = asyncio.get_running_loop()
-        lines = ((WATCH_EMOJI, f"Watching {name}'s Stream"), (PROMO_EMOJI, PROMO_STATUS))
-        i = 0
-        while True:
-            minutes = random.choice(ROTATE_MINUTES)
-            log(f"Next status switch in {minutes} min.", color="cyan")
-            if announced is not None:
-                announced.set()
-                announced = None
-            await asyncio.sleep(minutes * 60)
-            i += 1
-            emoji, text = lines[i % 2]
-            await loop.run_in_executor(None, set_status, self.token,
-                                       self.properties or CLIENT_PROPERTIES, text, emoji)
-
-    async def status_on(self):
-        """Save the alt's status and bio to Alt-BiSa-<id>.json.bak, then set the ad bio and start the status rotation."""
-        if self.status_applied:
-            return False
-        write_restore_script()
-        loop = asyncio.get_running_loop()
-        with section("Profile"):
-            apply = loop.run_in_executor(
-                None, apply_ad_profile, self.token, self.properties or CLIENT_PROPERTIES,
-                self.me, self.target_id)
-            try:
-                name = await asyncio.shield(apply)
-            except asyncio.CancelledError:
-                # the thread keeps changing the profile, wait for it so the teardown puts it back
-                self.status_applied = bool(await apply)
-                raise
-            self.status_applied = bool(name)
-            if name:
-                announced = asyncio.Event()
-                self.rotator = self.spawn(self.rotate_status(name, announced))
-                await wait_any([announced], 3)
-            else:
-                remove_restore_script()
-        return bool(name)
-
-    async def status_off(self):
-        """Stop the rotation and put the saved status and bio back (only if they were changed)."""
-        if not self.status_applied:
-            return
-        if self.rotator:
-            self.rotator.cancel()
-            self.rotator = None
-        loop = asyncio.get_running_loop()
-        with section("Restoring profile"):
-            restored = await loop.run_in_executor(
-                None, restore_profile, self.token, self.properties or CLIENT_PROPERTIES, self.me)
-        self.status_applied = not restored
-        if restored:
-            remove_restore_script()
 
     async def send_raw(self, op, data):
         DBG.frame("gateway", ">", {"op": op, "d": data})
@@ -803,11 +629,6 @@ class StreamWatcher:
                               f"[{strat['desc']}]".replace("  ", " "), "stream", code)
         if not slink.dave_ready.is_set():
             log("Stream encryption not confirmed yet, staying connected.")
-        if await self.status_on():
-            log("NOTE: the bio and status are temporary. They go back to normal when the watcher stops.",
-                color="byellow")
-            log(f"NOTE: if they do not (crash, closed window), run Restore-profile.py: {restore_hint()}",
-                color="byellow")
         log("Watching the stream. Press Ctrl+C to stop.", color="bgreen")
 
         remaining = session_deadline - time.time()
@@ -842,7 +663,6 @@ class StreamWatcher:
                 link.task.cancel()
         if pause and (self.stream_key or self.joined_channel):
             await asyncio.sleep(pause)
-        await self.status_off()
         self.reset_attempt_state()
 
 
@@ -860,7 +680,7 @@ def parse_args():
 
 
 def prepare(args):
-    """Prompts and the help server join, run before the event loop so one Ctrl+C stops them."""
+    """Prompts, run before the event loop so one Ctrl+C stops them."""
     header("Stream watcher", "alt account")
     DBG.open(args.log)
     target_id = args.user_id
@@ -881,7 +701,6 @@ def prepare(args):
             raise SystemExit("Still the same account as the one being watched, stopping.")
         retries += 1
         token = get_token(fresh=True)
-    join_support_server(token)
     return token, target_id, preset
 
 

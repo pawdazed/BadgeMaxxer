@@ -239,7 +239,6 @@ If Discord blocks requests later (HTTP 403), use **Manage Accounts** > **Refresh
 
 1. `loading detectable games catalog...` (a download the first time), then `✓ catalog · <number> verified titles loaded`.
 2. `synchronizing analytics credentials...`, then `✓ auth · Ingestion pipeline initialized`.
-3. BadgeMaxxer checks whether the account is in the BadgeMaxxer help server and joins it if not. This happens at every start. If Discord wants a captcha, a small captcha page opens in your browser and BadgeMaxxer waits up to 240 seconds. Without a desktop it cannot open a browser, so it prints `Discord wants a captcha and no browser can open here, join manually:` with the invite link and goes on at once.
 4. The main menu **Select what badge to level** opens.
 
 If Discord rejects the token here (`Discord rejected the account token (HTTP 401) ...`), a menu **Token rejected** offers `Enter a new token now` or `Skip`.
@@ -290,7 +289,7 @@ No icon: see [No tray icon](troubleshooting.md#no-tray-icon-on-linux).
 
 ### Discord status
 
-While BadgeMaxxer runs, your Discord profile can show a BadgeMaxxer status (what it is doing, with **Download** and **Join Server** buttons). It only shows when the Discord desktop app on this computer (also the Flatpak or Snap app) is logged in to the **same account** as BadgeMaxxer. If the app runs another account, BadgeMaxxer leaves that account's status alone and tries again later, at most once a minute. There is no setting to turn it off.
+While BadgeMaxxer runs, your Discord profile can show a BadgeMaxxer status (what it is doing). It only shows when the Discord desktop app on this computer (also the Flatpak or Snap app) is logged in to the **same account** as BadgeMaxxer. If the app runs another account, BadgeMaxxer leaves that account's status alone and tries again later, at most once a minute. There is no setting to turn it off.
 
 ## Start BadgeMaxxer again
 
@@ -681,7 +680,7 @@ Without tmux, BadgeMaxxer prints the command instead:
 
 Open a second SSH session and paste that line. The streamer asks `token of the account that streams: ` once, paste the token of the account BadgeMaxxer uses (it is saved in `Streamer/streamertoken2.json`). It stops when that SSH session closes, so tmux is the better way.
 
-Also over SSH: the help server captcha does not open, see [First start](#first-start). The keyring is usually not reachable, so the secrets are saved in plain text with mode 0600 ([Keyring](#keyring)).
+Also over SSH: the keyring is usually not reachable, so the secrets are saved in plain text with mode 0600 ([Keyring](#keyring)).
 
 ## Watcher
 
@@ -751,7 +750,6 @@ fish:
 rm ~/.config/fish/functions/badgemaxxer.fish
 ```
 
-6. Optional: leave the BadgeMaxxer help server in Discord.
 
 Programs installed for Streaming stay installed: Node.js, ffmpeg, cron, and on Debian, Ubuntu and Fedora the NodeSource package source. Remove them with your package manager if nothing else needs them. For Node.js from NodeSource, on Debian and Ubuntu:
 

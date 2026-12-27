@@ -158,7 +158,6 @@ function startRpc(userId) {
   const ACTIVITY = {
     details: "Leveling Streaming Badge", state: "BadgeMaxxer", timestamps: { start: startedAt },
     assets: { small_image: "https://i.postimg.cc/wRJstg1b/monitor.png", small_text: "Streaming" },
-    buttons: [{ label: "Download", url: "https://github.com/ItzMeShadow999/BadgeMaxxer" }, { label: "Join Server", url: "https://discord.gg/6mvHyxbPvk" }],
   };
   const paths = () => {
     if (process.platform === "win32") return Array.from({ length: 10 }, (_, i) => `\\\\.\\pipe\\discord-ipc-${i}`);
@@ -697,11 +696,7 @@ function buildPromoStamp(alone) {
     ...(alone ? [plus] : []),
     "drawbox=" + box + ":color=black@0.62:t=fill",
     "drawbox=" + box + ":color=0xF5C542@0.95:t=2",
-    line("BADGEMAXXER", 0.13, 0.19, "white", ":alpha='0.82+0.18*sin(2*PI*t)'"),
-    line("Free Discord badge leveling", 0.07, 0.40, "0xC8C8D8"),
-    line("Level your badges while you sleep", 0.075, 0.50, "0xF5C542"),
-    line("github.com/ItzMeShadow999/badgemaxxer", 0.065, 0.63, "white"),
-    line("discord.gg/GTTXmTkDrs", 0.09, 0.72, "0x8EA1FF"),
+    line("BADGEMAXXER", 0.13, 0.435, "white", ":alpha='0.82+0.18*sin(2*PI*t)'"),
   ].join(",");
 }
 

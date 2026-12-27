@@ -19,7 +19,6 @@ One section per problem. Each one shows what you see, why it happens and how to 
 **First start**
 
 - [Secret store says plaintext](#secret-store-says-plaintext)
-- [Captcha and no browser](#captcha-and-no-browser)
 - [Token or cookie rejected](#token-or-cookie-rejected)
 - [Ctrl+V does not paste the token](#ctrlv-does-not-paste-the-token)
 - [Closing animation](#closing-animation)
@@ -440,44 +439,6 @@ Linux, macOS and Termux:
 ```sh
 BADGEMAXXER_NO_CRT=1 ~/BadgeMaxxer/.venv/bin/python ~/BadgeMaxxer/BadgeMaxxer.py
 ```
-
-## Captcha and no browser
-
-**You see** at the start, over SSH, in Termux or without a desktop:
-
-```text
-· Joining the BadgeMaxxer help server (<invite link>) ...
-! support · Discord wants a captcha and no browser can open here, join manually: <invite link>
-```
-
-The Watcher window shows `Discord wants a captcha and no browser can open here, join manually: <invite link>`.
-
-With a browser the captcha page opens instead:
-
-```text
-· Captcha page: http://127.0.0.1:<port>/ (opened in your browser, waiting up to 240s)
-```
-
-or `(open it in a browser on this device, waiting up to 240s)`. The Watcher waits up to 90 seconds and then goes on. Older versions said `opened in your browser` even when nothing opened, and waited 4 minutes.
-
-**Why:** At the start BadgeMaxxer joins its help server with your account, the Watcher does it once with the alt. Sometimes Discord wants a captcha first. The captcha page runs only on this device (`127.0.0.1`), another device cannot open it. Without a browser BadgeMaxxer skips the join at once and goes on.
-
-**Fix:**
-
-- Nothing is needed for BadgeMaxxer to work. It tries again at the next start.
-- To join anyway: open the link at the end of the message in the Discord app or in a browser, logged in with the same account. For the Watcher message use the alt account. The alt has to be in the server where the stream runs, see [Watcher cannot find the stream](#watcher-cannot-find-the-stream).
-- With a browser: solve the captcha before the time runs out. The page then says `Done, you can close this tab.`
-
-Other help server messages, all harmless:
-
-```text
-! support · captcha not solved in time, will try again next start
-! support · captcha rejected by Discord, join manually: <invite link>
-! support · join skipped (HTTP 429), will try again next start
-! support · blocked (HTTP 403) <detail>, check your cookie in 'Manage Accounts > Refresh Credentials & Cookie', will try again next start. Manual: <invite link>
-```
-
-For `blocked (HTTP 403)` see [Token or cookie rejected](#token-or-cookie-rejected).
 
 ## Token or cookie rejected
 
@@ -1491,42 +1452,6 @@ Server ID:
 2. Join that server with the alt account.
 3. Press Enter in the Watcher. It keeps waiting and finds the stream once it is live.
 4. Or type the IDs: in Discord turn on User Settings > Advanced > Developer Mode, right-click the server icon > Copy Server ID, right-click the voice channel > Copy Channel ID.
-
-If the stream runs in the BadgeMaxxer help server, the alt joins it once by itself. If a captcha stopped that, see [Captcha and no browser](#captcha-and-no-browser).
-
-## The alt still shows the BadgeMaxxer bio
-
-**You see** on the alt's profile after the Watcher stopped: the BadgeMaxxer bio, or the status `Watching <name>'s Stream` or `Use BadgeMaxxer for Streaming / Game time badge`. Or in the Watcher window:
-
-```text
-Could not restore the status/bio (HTTP <code>/<code>), they stay in Alt-BiSa-<alt account ID>.json.bak.
-```
-
-**Why:** The Watcher puts the alt's own bio and status back when a watch ends or it stops. Here it could not: the computer lost power, the Watcher crashed, its window was closed on Windows, or Discord did not answer.
-
-**Fix:** The alt's own bio and status are still saved in `Watcher/Alt-BiSa-<alt account ID>.json.bak`. Stop the Watcher if it still runs, then run `Restore-profile.py`.
-
-Linux, macOS and proot-distro Debian:
-
-```
-cd ~/BadgeMaxxer
-```
-
-```
-.venv/bin/python Watcher/Restore-profile.py
-```
-
-Windows, in PowerShell:
-
-```
-py -3 "$env:USERPROFILE\BadgeMaxxer\Watcher\Restore-profile.py"
-```
-
-It uses the saved alt token and says `Previous status and bio restored.`, then `Restore-profile.py deleted itself.` If another alt still has a backup, it says `Another alt still has a backup, Restore-profile.py stays for it.` instead. `Not restored, run it again later.` means Discord did not answer, run it again later.
-
-When the alt had no bio or status of its own, there is no backup. It then says `No Alt-BiSa-<alt account ID>.json.bak found for this account.` and asks `Clear this account's status and bio instead? [y/N]`. Type `y` to clear the BadgeMaxxer ones.
-
-If `Restore-profile.py` is gone: start the Watcher again and stop it with Ctrl+C once it says `Watching the stream.` It finds the backup and puts the alt's bio and status back.
 
 ## Commands break on a phone
 

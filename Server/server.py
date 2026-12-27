@@ -1758,10 +1758,6 @@ def setup_account(bm: Any, app: Any, cfg: dict[str, Any], path: Path) -> dict[st
     acc = next((dict(a) for a in cfg["accounts"] if a["id"] == sid), None) or account_entry({"id": sid})
     acc["name"] = str(me.get("username") or sid)
     acc["slot"] = "" if path == bm.PRIMARY_STATE_PATH else str(path.relative_to(WORKSPACE_DIR))
-    try:
-        bm.join_support_server(app.state, app.runtime_context.encoded_properties, app.terminal)
-    except Exception:
-        pass
     acc["streamer"] = bm.arrow_menu(f"Stream around the clock with {label(acc)} (Go Live badge)?",
                                     ["Yes (recommended)", "No"], 0 if acc["streamer"] else 1) == 0
     if acc["streamer"]:

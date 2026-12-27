@@ -141,7 +141,6 @@ If Discord blocks requests later (HTTP 403), use **Manage Accounts** > **Refresh
 
 1. `loading detectable games catalog...` (a download the first time), then `✓ catalog · <number> verified titles loaded`.
 2. `synchronizing analytics credentials...`, then `✓ auth · Ingestion pipeline initialized`.
-3. BadgeMaxxer checks whether the account is in the BadgeMaxxer help server and joins it if not. This happens at every start. If Discord wants a captcha, a small captcha page opens in your browser and BadgeMaxxer waits up to 240 seconds.
 4. The main menu **Select what badge to level** opens.
 
 If Discord rejects the token here (`Discord rejected the account token (HTTP 401) ...`), a menu **Token rejected** offers `Enter a new token now` or `Skip`.
@@ -177,7 +176,7 @@ On macOS all of these are plain text with mode 0600: only your Mac user can open
 
 ### Discord status
 
-While BadgeMaxxer runs, your Discord profile can show a BadgeMaxxer status (what it is doing, with **Download** and **Join Server** buttons). It only shows when the Discord desktop app on this Mac is logged in to the **same account** as BadgeMaxxer. If the app runs another account, BadgeMaxxer leaves that account's status alone and tries again later, at most once a minute. There is no setting to turn it off. It ends when you close BadgeMaxxer, and it pauses while Game Time Stand-ins run.
+While BadgeMaxxer runs, your Discord profile can show a BadgeMaxxer status (what it is doing). It only shows when the Discord desktop app on this Mac is logged in to the **same account** as BadgeMaxxer. If the app runs another account, BadgeMaxxer leaves that account's status alone and tries again later, at most once a minute. There is no setting to turn it off. It ends when you close BadgeMaxxer, and it pauses while Game Time Stand-ins run.
 
 ## Start BadgeMaxxer again
 
@@ -468,7 +467,6 @@ The Watcher runs on a second Discord account (an alt). It joins the voice channe
 3. If a package is missing, BadgeMaxxer installs `websockets` and `davey` 0.2.0 or newer into `~/BadgeMaxxer/.venv` first (`✓ watcher · installed ...`).
 4. A new Terminal window opens. BadgeMaxxer shows `✓ watcher · opened in a new Terminal window, it asks for an ALT account token there once, the alt is the one that watches (hidden, saved to Watcher/watcher_session.json)`.
 5. In the Watcher window, paste the **alt's** token at `Alt account token:` (Cmd+V, you see `*`) and press Return. Not the token of the streaming account. It is saved as plain text with mode 0600, like `session.json`.
-6. The first time for that alt it joins the BadgeMaxxer help server. If Discord wants a captcha, a page opens in your browser and the Watcher waits up to 90 seconds, then goes on.
 7. You should see `Logged in as <alt> (...)`, then `Watching the stream. Press Ctrl+C to stop.`
 
 If macOS did not allow the window (see [Terminal permission](#terminal-permission)), BadgeMaxxer shows:
@@ -519,7 +517,7 @@ brew autoremove
    The second command removes the libraries ffmpeg brought along that nothing else uses. To remove Homebrew itself, follow "Uninstall Homebrew" on https://github.com/Homebrew/install.
 5. Optional: if you set up ffmpeg by hand on an Intel Mac, delete the folder `~/ffmpeg` (`rm -rf ~/ffmpeg`) and the line that starts with `export FFMPEG_PATH=` in `~/.zprofile` (`open -e ~/.zprofile`).
 6. Optional: if you allowed an app to control Terminal, turn it off again in System Settings > **Privacy & Security** > **Automation**.
-8. Optional: leave the BadgeMaxxer help server in Discord. The Discord token you pasted keeps working until Discord resets it, for example when you log out of that browser session or change the password.
+8. The Discord token you pasted keeps working until Discord resets it, for example when you log out of that browser session or change the password.
 
 Python from python.org can stay installed.
 
